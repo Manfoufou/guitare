@@ -103,6 +103,8 @@ nav button.on{color:var(--accent);font-weight:650}
 .board .dot.q{fill:var(--l1)}
 .board .dot.miss{fill:var(--warn)}
 .board .dot.sel{fill:var(--accent)}
+.board .dot.play{fill:#ff8a00;stroke:#ffd27a;stroke-width:3}
+.board .dt.pl{fill:#1b2433}
 .board .dot.ghost{fill:var(--muted);opacity:.5}
 .board .dot.open{fill:var(--card);stroke:var(--ink);stroke-width:1.5}
 .board .dot.nat{fill:#59616d}
@@ -694,9 +696,9 @@ function board(o){
   for (const d of (o.dots || [])){
     if (d.f !== 0 && (d.f < from || d.f > to)) continue;
     const [x,y] = P(aCell(d.f), cpos(d.s));
-    const rr = d.f===0 ? Math.min(r, O*0.42) : r;
+    const rr = (d.f===0 ? Math.min(r, O*0.42) : r) * (d.cls==='play' ? 1.2 : 1);
     h += `<circle cx="${x}" cy="${y}" r="${rr}" class="dot nop ${d.cls||''}" ${d.fill?`style="fill:${d.fill}"`:''}/>`;
-    if (d.t){ const fs = Math.min(rr*1.2, rr*2.6/Math.max(1.6, [...d.t].length)); h += `<text x="${x}" y="${y}" class="dt${d.cls==='open'?' dk':''}" style="font-size:${fs}px">${esc(d.t)}</text>`; }
+    if (d.t){ const fs = Math.min(rr*1.2, rr*2.6/Math.max(1.6, [...d.t].length)); h += `<text x="${x}" y="${y}" class="dt${d.cls==='open'?' dk':d.cls==='play'?' pl':''}" style="font-size:${fs}px">${esc(d.t)}</text>`; }
   }
   if (o.tap){
     for (let s=0; s<6; s++){
@@ -1362,7 +1364,7 @@ function scSeeSeq(){ const u = scSeqUnique(scSeePos()); return [...u, ...u.slice
 function scDrawSee(){
   const el = $('#scBoard'); if (!el || !scQ || scQ.mode!=='see') return;
   const q = scQ, pos = scSeePos(), cur = scPlayIdx >= 0 ? scSeeSeq()[scPlayIdx] : null;
-  const dots = pos.map(p => ({s:p.s, f:p.f, t:scLabel(q,p), cls: cur && cur.s===p.s && cur.f===p.f ? 'sel' : scCls(p)}));
+  const dots = pos.map(p => ({s:p.s, f:p.f, t:scLabel(q,p), cls: cur && cur.s===p.s && cur.f===p.f ? 'play' : scCls(p)}));
   el.innerHTML = scBoard(pos, dots, true, S.scWhole);
 }
 function scaleInfo(q){
