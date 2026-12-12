@@ -1,4 +1,4 @@
-# Guitare v1.1 : accords et notes du manche (PWA)
+# Guitare v1.2 : accords et notes du manche (PWA)
 
 Application pour mémoriser les **accords de guitare** et les **notes sur le manche**, dans le même esprit
 que l'application Vocabulaire. C'est une **application web installable (PWA)** : une fois installée sur Android,
@@ -27,6 +27,12 @@ elle a son icône, s'ouvre en plein écran et **fonctionne sans connexion Intern
   - En cas d'erreur, elle explique : note manquante, note en trop (avec la corde), basse qui n'est pas la fondamentale
     (renversement, ex. C/E), écart de cases impossible, plus de 4 doigts nécessaires.
   - Puis elle montre les positions de référence (touche-les pour les écouter). Bouton **Réessayer**.
+- **🧩 Notes de l'accord** (v1.2) : pour savoir de quelles notes est fait chaque accord, avec trois exercices qui suivent aussi le parcours :
+  - **Quelles notes ?** : un nom d'accord est donné, touche ses notes parmi les 12 (vertes = trouvées, orange = oubliées, rouges = en trop) ;
+  - **Quel accord ?** : des notes sont données (ex. Do – Mi – Sol), trouve le nom de l'accord ;
+  - **Rôle d'une note** : sur le schéma, une note est marquée « ? » : est-ce la tonique, la tierce, la quinte, la septième… ?
+  - Après chaque réponse : la **règle chromatique** (les 12 demi-tons depuis la tonique, notes de l'accord en couleur) et la **formule**
+    (ex. majeur = tonique + 4 demi-tons + 3 demi-tons). Un rappel « 📘 Comment se construit un accord ? » est en bas de l'écran et dans le Dico.
 - **📈 Parcours progressif** (par défaut, v1.1) : 17 niveaux dans l'ordre classique d'apprentissage :
   1. Mi, La, Ré · 2. Mim, Lam, Rém · 3. Sol, Do · 4. Mi7, La7, Ré7 · 5. Sol7, Do7, Si7 · 6. m7 et maj7 (Lam7, Mim7, Rém7, Domaj7, Famaj7)
   · 7. le petit Fa · 8. sus et add9 · 9. power chords · 10–11. barré forme de Mi (Fa, Sol, La ; Fam, Fa♯m, Solm)
@@ -75,7 +81,9 @@ ceux réussis 3 fois d'affilée beaucoup moins. Les statistiques restent **uniqu
 
 ## Le son
 Le son est **synthétisé** dans le téléphone (algorithme de corde pincée Karplus-Strong) : pas de fichiers audio,
-fonctionne hors connexion, chaque note est juste. Les accords sont grattés de la corde grave à l'aiguë.
+fonctionne hors connexion, chaque note est juste. Depuis la v1.2, **4 sons au choix** (Progrès → Réglages → Son de guitare,
+avec boutons « Essayer ») : **Folk** (cordes acier, résonance de caisse), **Classique** (nylon, plus doux), **Électrique clair**,
+**Électrique saturé** (idéal pour les power chords et la gamme blues). Les accords sont grattés de la corde grave à l'aiguë.
 Pense à monter le volume « multimédia » du téléphone.
 
 ## Installer sur le téléphone

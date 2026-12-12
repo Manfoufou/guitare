@@ -57,11 +57,16 @@ nav button.on{color:var(--accent);font-weight:650}
 @media (prefers-color-scheme:dark){.btn.primary{color:#10141b}}
 .btn.danger{background:none;color:var(--ko);border:1px solid var(--ko)}
 .btn.ghost{background:none;border:1px solid var(--line)}
-.btn.next{width:100%;padding:15px;font-size:17px;margin-bottom:12px}
+.btn.next{width:100%;padding:15px;font-size:17px;margin-bottom:12px;position:sticky;bottom:calc(env(safe-area-inset-bottom) - 26px);z-index:3;box-shadow:0 2px 10px rgba(10,20,40,.25)}
+.btnbar.stick{position:sticky;bottom:calc(env(safe-area-inset-bottom) - 26px);z-index:3}
+.btnbar.stick .btn{box-shadow:0 4px 16px rgba(10,20,40,.25)}
+.btnbar.stick .btn.ghost{background:var(--card)}
 .btnbar{display:flex;gap:8px;margin-bottom:12px}
 .btnbar .btn{flex:1;padding:13px 4px}
 .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;text-align:center;margin-top:12px}
 .stat b{display:block;font-size:19px}
+.statline{display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap;font-size:13px;color:var(--muted);margin-top:10px}
+.statline b{color:var(--ink)}
 .stat span{font-size:11px;color:var(--muted)}
 .qcard{border-radius:var(--radius);padding:14px;background:var(--card);box-shadow:var(--shadow);margin-bottom:12px;user-select:none}
 .qlabel{font-size:12px;letter-spacing:.08em;font-weight:700;text-transform:uppercase;color:var(--l1)}
@@ -80,6 +85,15 @@ nav button.on{color:var(--accent);font-weight:650}
 .choice.right{border-color:var(--ok);background:var(--ok-soft)}
 .choice.wrong{border-color:var(--ko);background:var(--l2-soft)}
 .choice:disabled{cursor:default;opacity:1}
+.choice.picked{border-color:var(--accent);background:var(--l1-soft)}
+.choice.missed{border-color:var(--warn);background:rgba(208,138,0,.12)}
+.ruler{display:grid;grid-template-columns:repeat(12,1fr);gap:2px;margin-top:10px}
+.ruler div{border:1px solid var(--line);border-radius:6px;text-align:center;padding:4px 0;font-size:11px;line-height:1.3;background:var(--bg)}
+.ruler div b{display:block;font-size:11px;font-weight:600;white-space:nowrap}
+.ruler div span{color:var(--muted);font-size:10px}
+.ruler div.in{background:var(--dot);border-color:var(--dot);color:#fff}
+.ruler div.r0{background:var(--root);border-color:var(--root);color:#fff}
+.ruler div.in span,.ruler div.r0 span{color:#fff;font-weight:700}
 .choices.n12{grid-template-columns:repeat(4,1fr);gap:7px}
 .choices.n12 .choice{font-size:16px;padding:9px 2px;border-radius:12px}
 .choices.n12 .choice span{font-size:11px}
@@ -165,13 +179,19 @@ details.opts[open] summary::before{content:'▾ '}
   <div class="card">
     <div class="seg" id="chMode">
       <button data-v="guess">🔎 Reconnaître</button>
-      <button data-v="place">✋ Placer les doigts</button>
+      <button data-v="place">✋ Placer</button>
+      <button data-v="notes">🧩 Notes</button>
+    </div>
+    <div class="seg small" id="chNotes" style="margin-top:8px">
+      <button data-v="spell">Quelles notes ?</button>
+      <button data-v="name">Quel accord ?</button>
+      <button data-v="role">Rôle d'une note</button>
     </div>
     <div class="seg small" id="chPath" style="margin-top:8px">
       <button data-v="prog">📈 Parcours</button>
       <button data-v="free">🎛️ Libre</button>
     </div>
-    <div id="chLevel" style="margin-top:12px"></div>
+    <div id="chLevel" style="margin-top:10px"></div>
     <details class="opts" id="chOpts">
       <summary id="chSummary"></summary>
       <div id="chStagesBox">
@@ -190,7 +210,7 @@ details.opts[open] summary::before{content:'▾ '}
         <button class="chip" id="chLabels">🏷️ Nom des notes sur le manche</button>
       </div>
     </details>
-    <div class="stats" id="chStats"></div>
+    <div class="statline" id="chStats"></div>
   </div>
   <div id="chArea"></div>
 </section>
@@ -313,6 +333,9 @@ details.opts[open] summary::before{content:'▾ '}
     <div class="switch"><span>Son activé</span><input type="checkbox" data-chk="sound"></div>
     <div class="switch"><span>Jouer le son à chaque nouvelle question</span><input type="checkbox" data-chk="autoPlay"></div>
     <div class="switch"><span>Jouer la note quand je touche le manche</span><input type="checkbox" data-chk="tapSound"></div>
+    <label class="f">Son de guitare</label>
+    <div class="seg" id="cfgTimbre"></div>
+    <div class="row" style="margin-top:8px"><button class="btn ghost grow" id="tryChord">🔊 Essayer un accord</button><button class="btn ghost grow" id="tryRiff">🔊 Essayer une phrase</button></div>
     <label class="f">Volume</label>
     <input type="range" min="0" max="1" step="0.05" id="cfgVol">
     <label class="f">Objectif du jour (nombre de réponses)</label>
@@ -322,7 +345,7 @@ details.opts[open] summary::before{content:'▾ '}
     <h2>Zone dangereuse</h2>
     <button class="btn danger" id="btnReset" style="width:100%">Remettre toutes les statistiques à zéro</button>
   </div>
-  <p class="small muted center">Guitare · v1.1 · accordage standard (Mi La Ré Sol Si Mi) · données stockées uniquement sur cet appareil</p>
+  <p class="small muted center">Guitare · v1.2 · accordage standard (Mi La Ré Sol Si Mi) · données stockées uniquement sur cet appareil</p>
 </section>
 </main>
 
@@ -478,7 +501,7 @@ function chordSpelling(pc,type){
    ========================================================= */
 const LS_S = 'guitare.cfg.v1', LS_ST = 'guitare.stats.v1';
 const DEF = { notation:'both', acc:'#', orient:'auto', lefty:false, sound:true, autoPlay:true, tapSound:true, volume:0.8, goal:30,
-  scr:'chords', chMode:'guess', chPath:'prog', lvl:{guess:1, place:1}, cats:['open'], ear:false, labels:false,
+  timbre:'steel', scr:'chords', chMode:'guess', chNotes:'spell', chPath:'prog', lvl:{guess:1, place:1}, cats:['open'], ear:false, labels:false,
   ntMode:'name', ntStrings:[0,1,2,3,4,5], ntMax:5, ntNat:true, ntFind:'one', dcMode:'chords', dcRoot:0, dcHi:'all',
   scMode:'see', scType:'min', scKey:9, scBoxes:[1], scWhole:false, scLab:'deg', scRoots:true, scLen:3, scTempo:80 };
 let S = { ...DEF };
@@ -570,71 +593,129 @@ const chordSub = c => S.notation==='en' ? c.desc : c.long;
 function chordTones(pc,type){
   const arr = chordSpelling(pc,type);
   return TYPES[type].iv.map(i => {
-    let lab = IV_LABEL[i];
-    if (type==='sus2' && i===2) lab = '2';
-    if (type==='dim7' && i===9) lab = '𝄫7';
+    const lab = ivLab(type, i);
     return noteShort((pc+i)%12, arr) + ' <span class="muted">(' + lab + ')</span>';
   }).join(' · ');
 }
 
 /* =========================================================
-   Son : synthèse de corde pincée (Karplus-Strong)
+   Son : synthèse de corde pincée (Karplus-Strong amélioré)
+   4 timbres : folk (acier), classique (nylon), électrique clair, électrique saturé.
    ========================================================= */
+const TIMBRES = {
+  steel:   {name:'Folk (cordes acier)', bright:0.9,  p:0.3,  pluck:1/9, t60:7,  t60hi:1.8, click:0.22, body:'steel', detune:0.0009, level:3.3},
+  nylon:   {name:'Classique (nylon)',   bright:0.32, p:0.5,  pluck:1/5, t60:5,  t60hi:1.3, click:0,    body:'nylon', detune:0.0004, level:2.3},
+  electric:{name:'Électrique clair',    bright:0.72, p:0.22, pluck:1/7, t60:9,  t60hi:2.6, click:0.1,  body:null,    detune:0.0012, level:1.45},
+  drive:   {name:'Électrique saturé',   bright:0.7,  p:0.2,  pluck:1/7, t60:11, t60hi:3.5, click:0.08, body:null,    detune:0.0014, drive:true, level:0.55},
+};
+const BODY_MODES = { // fréquence, amplitude, durée (s) des résonances de la caisse
+  steel:[[98,0.9,0.06],[204,1,0.04],[290,0.6,0.03],[420,0.45,0.02],[580,0.35,0.015],[900,0.25,0.01],[1500,0.15,0.006],[2600,0.08,0.004]],
+  nylon:[[95,1,0.07],[195,1,0.045],[270,0.6,0.03],[390,0.4,0.02],[560,0.22,0.012],[850,0.1,0.008]],
+};
 const AU = {
-  ctx:null, out:null, cache:{}, voices:[],
+  ctx:null, out:null, cache:{}, voices:[], chain:[],
+  timbre(){ return TIMBRES[S.timbre] || TIMBRES.steel; },
   init(){
     if (!S.sound) return false;
     if (!this.ctx){
       const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return false;
       this.ctx = new AC();
       this.out = this.ctx.createGain(); this.out.gain.value = S.volume;
-      const body = this.ctx.createBiquadFilter(); body.type = 'peaking'; body.frequency.value = 200; body.Q.value = 1.2; body.gain.value = 4;
-      const lp = this.ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 6500;
-      const comp = this.ctx.createDynamicsCompressor(); comp.threshold.value = -16; comp.ratio.value = 4;
-      this.out.connect(body); body.connect(lp); lp.connect(comp); comp.connect(this.ctx.destination);
+      this.build();
     }
     if (this.ctx.state === 'suspended') this.ctx.resume();
     return true;
   },
+  // Chaîne d'effets selon le timbre : caisse de résonance (convolution) ou ampli
+  build(){
+    const c = this.ctx, T = this.timbre(), n = [];
+    try { this.out.disconnect(); } catch(e){}
+    this.chain.forEach(x => { try { x.disconnect(); } catch(e){} });
+    const node = (type, props={}) => { const x = c['create'+type](); for (const k in props){ if (x[k] instanceof AudioParam) x[k].value = props[k]; else x[k] = props[k]; } n.push(x); return x; };
+    const comp = node('DynamicsCompressor', {threshold:-14, ratio:4, attack:0.003, release:0.25});
+    comp.connect(c.destination);
+    const lvl = node('Gain', {gain: T.level || 1}); lvl.connect(comp);   // volumes équilibrés entre les timbres
+    if (T.drive){
+      const pre = node('Gain', {gain:7}), hp = node('BiquadFilter', {type:'highpass', frequency:90});
+      const ws = node('WaveShaper'); const k = 2.5, N = 2048, curve = new Float32Array(N);
+      for (let i=0; i<N; i++){ const x = i/(N-1)*2-1; curve[i] = Math.tanh(k*x)/Math.tanh(k); }
+      ws.curve = curve; ws.oversample = '4x';
+      const mid = node('BiquadFilter', {type:'peaking', frequency:1600, Q:0.8, gain:4});
+      const cab = node('BiquadFilter', {type:'lowpass', frequency:3600, Q:0.7});
+      const cab2 = node('BiquadFilter', {type:'lowpass', frequency:5200, Q:0.5});
+      const post = node('Gain', {gain:0.32});
+      this.out.connect(pre); pre.connect(hp); hp.connect(ws); ws.connect(mid); mid.connect(cab); cab.connect(cab2); cab2.connect(post); post.connect(lvl);
+    } else if (T.body){
+      const conv = node('Convolver'); conv.buffer = this.bodyIR(T.body);
+      const wet = node('Gain', {gain: T.body==='nylon' ? 0.75 : 0.65}), dry = node('Gain', {gain:0.7});
+      const lp = node('BiquadFilter', {type:'lowpass', frequency: T.body==='nylon' ? 5000 : 9000});
+      this.out.connect(dry); this.out.connect(conv); conv.connect(wet);
+      dry.connect(lp); wet.connect(lp); lp.connect(lvl);
+    } else {
+      const pres = node('BiquadFilter', {type:'peaking', frequency:2500, Q:1, gain:3});
+      const lp = node('BiquadFilter', {type:'lowpass', frequency:6000, Q:0.6});
+      this.out.connect(pres); pres.connect(lp); lp.connect(lvl);
+    }
+    this.chain = n;
+  },
+  bodyIR(kind){
+    const c = this.ctx, sr = c.sampleRate, len = Math.floor(sr*0.18), b = c.createBuffer(2, len, sr);
+    for (let ch=0; ch<2; ch++){
+      const d = b.getChannelData(ch);
+      d[0] = 1;
+      for (const [f, a, tau] of BODY_MODES[kind]){
+        const ph = Math.random()*Math.PI*2, ff = f*(1 + (ch ? 0.01 : 0));
+        for (let i=1; i<len; i++) d[i] += 0.25*a*Math.exp(-i/(sr*tau))*Math.sin(2*Math.PI*ff*i/sr + ph);
+      }
+      for (let i=1; i<len; i++) d[i] += 0.06*(Math.random()*2-1)*Math.exp(-i/(sr*0.012));
+    }
+    return b;
+  },
+  setTimbre(){ if (this.ctx){ this.stop(); this.build(); } },
   buf(midi){
-    if (this.cache[midi]) return this.cache[midi];
-    const sr = this.ctx.sampleRate, f = 440*Math.pow(2,(midi-69)/12);
-    const N = Math.max(2, Math.floor(sr/f - 0.5));
-    const rate = f*(N+0.5)/sr;                     // correction fine de la justesse
-    const len = Math.floor(sr*3.2), b = this.ctx.createBuffer(1, len, sr), d = b.getChannelData(0);
-    const t60 = Math.max(1.3, 6 - (midi-40)*0.12); // les cordes graves résonnent plus longtemps
+    const id = S.timbre + ':' + midi;
+    if (this.cache[id]) return this.cache[id];
+    const T = this.timbre(), sr = this.ctx.sampleRate, f = 440*Math.pow(2,(midi-69)/12), p = T.p;
+    const N = Math.max(2, Math.floor(sr/f - p));
+    const rate = f*(N+p)/sr;                       // correction fine de la justesse
+    const len = Math.floor(sr*(T.drive ? 3.6 : 3.2)), b = this.ctx.createBuffer(1, len, sr), d = b.getChannelData(0);
+    const t60 = T.t60hi + (T.t60 - T.t60hi)*Math.max(0, Math.min(1, 1 - (midi-40)/45));
     const g = Math.pow(0.001, 1/(f*t60));
-    const bright = Math.min(0.85, 0.3 + (midi-40)*0.012);
+    const bright = Math.min(0.97, T.bright + (midi-40)*0.004);
     let lp = 0;
     for (let i=0; i<N; i++){ lp += bright*((Math.random()*2-1) - lp); d[i] = lp; }
-    const P = Math.max(1, Math.round(N/7));        // position du pincement
-    for (let i=N-1; i>=P; i--) d[i] -= 0.6*d[i-P];
+    const P = Math.max(1, Math.round(N*T.pluck));  // position du pincement
+    for (let i=N-1; i>=P; i--) d[i] -= 0.85*d[i-P];
     let m = 0; for (let i=0; i<N; i++) m += d[i]; m /= N; for (let i=0; i<N; i++) d[i] -= m;
-    d[N] = g*0.5*d[0];
-    for (let i=N+1; i<len; i++) d[i] = g*0.5*(d[i-N] + d[i-N-1]);
+    d[N] = g*(1-p)*d[0];
+    for (let i=N+1; i<len; i++) d[i] = g*((1-p)*d[i-N] + p*d[i-N-1]);
+    if (T.click){ const cl = Math.floor(sr*0.004); let h = 0, prev = 0; for (let i=0; i<cl; i++){ const r = Math.random()*2-1; h = r - prev; prev = r; d[i] += T.click*h*(1 - i/cl); } }
     let peak = 0; for (let i=0; i<Math.min(len, sr*0.2); i++) peak = Math.max(peak, Math.abs(d[i]));
-    const k = peak ? 0.6/peak : 1, fade = Math.floor(sr*0.25);
+    const k = peak ? 0.6/peak : 1, fade = Math.floor(sr*0.3);
     for (let i=0; i<len; i++) d[i] *= k * (i > len-fade ? (len-i)/fade : 1);
-    return this.cache[midi] = {b, rate};
+    return this.cache[id] = {b, rate};
   },
   play(midi, when=0, gain=0.8, str=-1){
     if (!this.init()) return;
-    const now = this.ctx.currentTime, t = now + 0.02 + when;
+    const T = this.timbre(), now = this.ctx.currentTime, t = now + 0.02 + when;
     if (str >= 0) this.voices.filter(v => v.str===str).forEach(v => this.kill(v, t));
     const {b, rate} = this.buf(midi);
-    const src = this.ctx.createBufferSource(); src.buffer = b; src.playbackRate.value = rate;
-    const gn = this.ctx.createGain(); gn.gain.value = gain;
-    src.connect(gn); gn.connect(this.out); src.start(t);
-    const v = {src, gn, str}; this.voices.push(v);
-    src.onended = () => { this.voices = this.voices.filter(x => x !== v); };
+    const gn = this.ctx.createGain(); gn.gain.value = gain; gn.connect(this.out);
+    // deux sources très légèrement désaccordées : le léger battement d'une vraie corde
+    const srcs = [[rate, 0.6], [rate*(1 + T.detune), 0.4]].map(([r, a]) => {
+      const src = this.ctx.createBufferSource(); src.buffer = b; src.playbackRate.value = r;
+      const ga = this.ctx.createGain(); ga.gain.value = a; src.connect(ga); ga.connect(gn); src.start(t); return src;
+    });
+    const v = {srcs, gn, str}; this.voices.push(v);
+    srcs[0].onended = () => { this.voices = this.voices.filter(x => x !== v); };
   },
-  kill(v, t){ try { v.gn.gain.setTargetAtTime(0, t, 0.02); v.src.stop(t + 0.15); } catch(e){} },
+  kill(v, t){ try { v.gn.gain.setTargetAtTime(0, t, 0.02); v.srcs.forEach(s => s.stop(t + 0.15)); } catch(e){} },
   stop(){ if (!this.ctx) return; const t = this.ctx.currentTime; this.voices.forEach(v => this.kill(v, t)); this.voices = []; },
   note(s, f){ this.play(TUNING[s]+f, 0, 0.9, s); },
-  chord(frets, gap=0.04){
+  chord(frets, gap=0.035){
     if (!this.init()) return;
     this.stop(); let k = 0;
-    frets.forEach((f,s) => { if (f >= 0) this.play(TUNING[s]+f, (k++)*gap, 0.6, s); });
+    frets.forEach((f,s) => { if (f >= 0) this.play(TUNING[s]+f, (k++)*gap*(0.85 + Math.random()*0.3), 0.55 + Math.random()*0.1, s); });
   },
   arp(frets){ this.chord(frets, 0.28); },
 };
@@ -713,17 +794,19 @@ function board(o){
 }
 function tapOf(e){ const t = e.target.closest('.tap'); return t ? {s:+t.dataset.s, f:+t.dataset.f} : null; }
 
-const DIAG = { s:{gap:17,cell:19,openLen:16,maxw:125}, m:{gap:28,cell:32,openLen:26,maxw:200}, l:{gap:40,cell:44,openLen:34,maxw:270} };
-function chordDiagram(v, {size='m', labels=false, roots=false} = {}){
+const DIAG = { s:{gap:17,cell:19,openLen:16,maxw:125}, g:{gap:38,cell:38,openLen:32,maxw:235}, m:{gap:28,cell:32,openLen:26,maxw:200}, l:{gap:40,cell:44,openLen:34,maxw:270} };
+function chordDiagram(v, {size='m', labels=false, roots=false, mark=-1, roles=false} = {}){
   const fr = v.frets.filter(f => f > 0), mx = fr.length ? Math.max(...fr) : 0, mn = fr.length ? Math.min(...fr) : 1;
   let from, to;
   if (mx <= 4){ from = 1; to = 4; } else { from = mn; to = Math.max(mn+3, mx); }
   const arr = chordSpelling(v.pc, v.type), dots = [], marks = [];
   v.frets.forEach((f,s) => {
     const pc = f >= 0 ? (TUNING[s]+f)%12 : -1;
+    const lab = s===mark ? '?' : roles ? ivLab(v.type, (pc - v.pc + 12) % 12) : labels ? noteShort(pc,arr) : '';
     if (f < 0) marks[s] = 'x';
-    else if (f === 0){ if (labels) dots.push({s, f:0, cls:'open', t:noteShort(pc,arr)}); else marks[s] = 'o'; }
-    else dots.push({s, f, cls: roots && pc===v.pc ? 'root' : '', t: labels ? noteShort(pc,arr) : ''});
+    else if (s===mark) dots.push({s, f, cls:'q', t:'?'});
+    else if (f === 0){ if (lab) dots.push({s, f:0, cls: roots && pc===v.pc ? 'root' : 'open', t:lab}); else marks[s] = 'o'; }
+    else dots.push({s, f, cls: roots && pc===v.pc ? 'root' : '', t: lab});
   });
   return board({ ...DIAG[size], from, to, open:true, orient:'v', startLabel:true, dots, marks, barre:v.barre });
 }
@@ -751,12 +834,15 @@ function show(scr){
 }
 document.querySelectorAll('nav button').forEach(b => b.onclick = () => show(b.dataset.scr));
 // Après une réponse : amène le bouton « Suivant » à l'écran ; nouvelle question : remonte à la carte si besoin
-let revealNew = false;
+let revealNew = false, revealDone = false;
 function reveal(sel){
-  const area = $(sel);
-  if (revealNew){ revealNew = false; const c = area.firstElementChild; if (c && c.getBoundingClientRect().top < 0) c.scrollIntoView({block:'start'}); return; }
-  const nx = area.querySelector('.next, [data-act="next"]');
-  if (nx) nx.scrollIntoView({block:'nearest', behavior:'smooth'});
+  const area = $(sel), c = area.firstElementChild;
+  if (revealNew){ revealNew = false; revealDone = false; if (c && c.getBoundingClientRect().top < 0) c.scrollIntoView({block:'start'}); return; }
+  if (!revealDone && area.querySelector('[data-act="next"]') && c){
+    revealDone = true;
+    const m = $('main'), top = c.getBoundingClientRect().top - m.getBoundingClientRect().top;
+    if (top > 4) m.scrollTo({top: m.scrollTop + top - 6, behavior:'smooth'});
+  }
 }
 const empty = msg => `<div class="card empty"><div class="big">🎸</div><p class="muted">${msg}</p></div>`;
 
@@ -765,21 +851,25 @@ const empty = msg => `<div class="card empty"><div class="big">🎸</div><p clas
    ========================================================= */
 let chQ = null, chLast = null, chRun = 0;
 const isProg = () => S.chPath === 'prog';
-function chPrefix(){ return S.chMode==='guess' ? 'cr:' : 'cp:'; }
-function curLevel(){ return Math.min(STAGES.length, Math.max(1, (S.lvl || {})[S.chMode] || 1)); }
-function setLevel(n){ S.lvl = { ...(S.lvl || {}), [S.chMode]: Math.min(STAGES.length, Math.max(1, n)) }; saveS(); }
+const NOTES_PRE = {spell:'cn:', name:'cq:', role:'cd:'};
+function chPrefix(){ return S.chMode==='guess' ? 'cr:' : S.chMode==='place' ? 'cp:' : NOTES_PRE[S.chNotes]; }
+// clé de statistique : par position (forme) pour reconnaître/placer/rôle, par nom d'accord pour les notes
+function keyOf(v){ return chPrefix() + (S.chMode==='notes' && S.chNotes!=='role' ? v.key : v.skey); }
+const lvlKey = () => S.chMode==='notes' ? 'n_' + S.chNotes : S.chMode;
+function curLevel(){ return Math.min(STAGES.length, Math.max(1, (S.lvl || {})[lvlKey()] || 1)); }
+function setLevel(n){ S.lvl = { ...(S.lvl || {}), [lvlKey()]: Math.min(STAGES.length, Math.max(1, n)) }; saveS(); }
 function poolVoicings(){
   if (isProg()) return STAGE_V.slice(0, curLevel()).flat();
   return VOICINGS.filter(v => S.cats.includes(v.cat));
 }
-const isMast = (pre, v) => ((ST.items[pre + v.skey] || {}).st || 0) >= 3;
+const isMast = v => ((ST.items[keyOf(v)] || {}).st || 0) >= 3;
 const stageNeed = i => Math.ceil(0.8 * STAGE_V[i].length);
-const stageDone = (pre, i) => STAGE_V[i].filter(v => isMast(pre, v)).length;
+const stageDone = i => { const seen = new Set(); return STAGE_V[i].filter(v => isMast(v)).length; };
 // Débloque le niveau suivant quand 80 % des accords du niveau en cours sont maîtrisés (3 justes d'affilée)
 function checkLevelUp(){
   if (!isProg()) return 0;
   const lv = curLevel();
-  if (lv >= STAGES.length || stageDone(chPrefix(), lv-1) < stageNeed(lv-1)) return 0;
+  if (lv >= STAGES.length || stageDone(lv-1) < stageNeed(lv-1)) return 0;
   setLevel(lv + 1);
   toast('🎉 Niveau ' + (lv+1) + ' débloqué : ' + STAGES[lv].name);
   return lv + 1;
@@ -805,11 +895,12 @@ function renderChordHead(){
   }).join('');
   $('#chEar').classList.toggle('on', S.ear); $('#chEar').classList.toggle('hidden', S.chMode!=='guess');
   $('#chLabels').classList.toggle('on', S.labels); $('#chLabels').classList.toggle('hidden', S.chMode!=='place');
-  const lv = curLevel(), modeName = S.chMode==='guess' ? 'Reconnaître' : 'Placer';
+  const lv = curLevel(), modeName = S.chMode==='guess' ? 'Reconnaître' : S.chMode==='place' ? 'Placer' : {spell:'Quelles notes ?', name:'Quel accord ?', role:'Rôle des notes'}[S.chNotes];
+  setSeg($('#chNotes'), S.chNotes); $('#chNotes').classList.toggle('hidden', S.chMode!=='notes');
   if (prog){
-    const i = lv-1, done = stageDone(pre, i), need = stageNeed(i), n = STAGE_V[i].length, last = lv >= STAGES.length;
-    $('#chLevel').innerHTML = `<div class="row"><b class="grow">Niveau ${lv} / ${STAGES.length} · ${STAGES[i].name}</b><span class="small muted">${modeName}</span></div>
-      <div class="tiles" style="margin:8px 0">${STAGE_V[i].slice(0, 24).map(v => `<span class="tile"><i style="background:${tileColor(pre + v.skey)}"></i>${esc(vName(v))}${shapeShort(v)}</span>`).join('')}${n > 24 ? '<span class="tile">…</span>' : ''}</div>
+    const i = lv-1, done = stageDone(i), need = stageNeed(i), n = STAGE_V[i].length, last = lv >= STAGES.length;
+    $('#chLevel').innerHTML = `<div class="small"><b>Niveau ${lv} / ${STAGES.length} · ${STAGES[i].name}</b></div>
+      <div class="tiles" style="margin:6px 0">${STAGE_V[i].slice(0, 24).map(v => `<span class="tile"><i style="background:${tileColor(keyOf(v))}"></i>${esc(vName(v))}${shapeShort(v)}</span>`).join('')}${n > 24 ? '<span class="tile">…</span>' : ''}</div>
       <div class="row small"><div class="goalbar"><i style="width:${Math.round(100*Math.min(done, need)/need)}%"></i></div>
       <span>${last ? done + '/' + n + ' maîtrisés' : done + '/' + need + ' maîtrisés → niveau ' + (lv+1)}</span></div>`;
     $('#chStages').innerHTML = STAGES.map((st,k) => `<div class="kv small${k===lv-1 ? ' cur' : ''}"><span>${k < lv-1 ? '✅' : k===lv-1 ? '▶️' : '🔒'} ${k+1}. ${st.name}</span><span class="muted" style="text-align:right">${stageNames(k)}</span></div>`).join('');
@@ -818,13 +909,11 @@ function renderChordHead(){
   $('#chLevel').classList.toggle('hidden', !prog);
   $('#chSummary').textContent = 'Options · ' + (prog ? 'parcours, niveau ' + lv + ' (' + modeName + ')'
     : (S.cats.map(c => CATS.find(x => x.id===c).name).join(', ') || 'aucune catégorie')) + (S.chMode==='guess' && S.ear ? ' · à l\'oreille' : '');
-  const keys = [...new Set(pool.map(v => pre + v.skey))], st = statsOf(keys);
-  $('#chStats').innerHTML = `<div class="stat"><b>${chRun}</b><span>justes d'affilée</span></div>
-    <div class="stat"><b>${st.acc}</b><span>réussite</span></div>
-    <div class="stat"><b>${st.mast}/${keys.length}</b><span>maîtrisés</span></div>
-    <div class="stat"><b>${todayN()}</b><span>aujourd'hui</span></div>`;
+  const keys = [...new Set(pool.map(keyOf))], st = statsOf(keys);
+  $('#chStats').innerHTML = `<span>🔁 <b>${chRun}</b> d'affilée</span><span>✔ <b>${st.acc}</b></span><span><b>${st.mast}/${keys.length}</b> maîtrisés</span><span><b>${todayN()}</b> aujourd'hui</span>`;
 }
-function initChords(){ renderChordHead(); if (!chQ || chQ.mode !== S.chMode) newChord(); else renderChord(); }
+function initChords(){ renderChordHead(); if (!chQ || chQ.mode !== S.chMode || (chQ.mode==='notes' && chQ.sub !== S.chNotes)) newChord(); else renderChord(); }
+$('#chNotes').onclick = e => { const b = e.target.closest('button'); if (!b) return; S.chNotes = b.dataset.v; saveS(); chRun = 0; renderChordHead(); newChord(); };
 $('#chMode').onclick = e => { const b = e.target.closest('button'); if (!b) return; S.chMode = b.dataset.v; saveS(); chRun = 0; renderChordHead(); newChord(); };
 $('#chPath').onclick = e => { const b = e.target.closest('button'); if (!b) return; S.chPath = b.dataset.v; saveS(); renderChordHead(); newChord(); };
 $('#chCats').onclick = e => {
@@ -844,9 +933,14 @@ function newChord(){
   const pre = chPrefix();
   // en parcours, les accords du niveau en cours sortent deux fois plus souvent
   const cur = isProg() ? new Set(STAGE_V[curLevel()-1].map(v => v.skey)) : null;
-  const v = pickW(pool, x => pre + x.skey, chLast, cur ? (x => cur.has(x.skey) ? 2 : 1) : null);
-  chLast = pre + v.skey;
-  if (S.chMode === 'guess'){
+  const v = pickW(pool, keyOf, chLast, cur ? (x => cur.has(x.skey) ? 2 : 1) : null);
+  chLast = keyOf(v);
+  if (S.chMode === 'notes'){
+    chQ = { mode:'notes', sub:S.chNotes, v, done:false, sel:new Set() };
+    if (S.chNotes==='name') chQ.choices = shuffle([{pc:v.pc, type:v.type}, ...distractors(v.pc, v.type)]);
+    if (S.chNotes==='role'){ const played = v.frets.map((f,s) => f >= 0 ? s : -1).filter(s => s >= 0); chQ.target = played[Math.floor(Math.random()*played.length)]; }
+    if (S.autoPlay && S.chNotes!=='spell') setTimeout(() => AU.chord(v.frets), 150);
+  } else if (S.chMode === 'guess'){
     chQ = { mode:'guess', v, choices: shuffle([{pc:v.pc, type:v.type}, ...distractors(v.pc, v.type)]), done:false, picked:-1 };
     if (S.autoPlay || S.ear) setTimeout(() => AU.chord(v.frets), 150);
   } else {
@@ -882,7 +976,7 @@ function distractors(pc, type, n=3){
 function renderChord(){
   const area = $('#chArea');
   if (!chQ){ area.innerHTML = empty('Choisis au moins une catégorie d\'accords dans les options ci-dessus.'); return; }
-  if (chQ.mode === 'guess') renderGuess(); else renderPlace();
+  if (chQ.mode === 'guess') renderGuess(); else if (chQ.mode === 'notes') renderNotesQ(); else renderPlace();
 }
 const levelUpBox = q => q.levelUp ? `<div class="fb info">🎉 <b>Niveau ${q.levelUp} débloqué : ${STAGES[q.levelUp-1].name}</b><br><span class="small">Nouveaux accords : ${stageNames(q.levelUp-1)}. Les anciens continuent de revenir en révision.</span></div>` : '';
 function renderGuess(){
@@ -890,7 +984,7 @@ function renderGuess(){
   let h = `<div class="qcard"><div class="row"><span class="qlabel grow">${S.ear ? '🎧 Quel accord entends-tu ?' : 'Quel est cet accord ?'}</span>
     <button class="speak" data-act="play" title="Écouter (gratté)">🔊</button><button class="speak" data-act="arp" title="Écouter (arpège)">🎼</button></div>`;
   h += hide ? `<div class="earbig" data-act="play">🎧<div class="small muted">Touche pour réécouter · 🎼 pour l'arpège</div></div>`
-            : chordDiagram(q.v, {size:'l', labels:q.done, roots:q.done});
+            : chordDiagram(q.v, {size:'g', labels:q.done, roots:q.done});
   if (q.done){
     h += `<div class="fb ${q.ok?'ok':'ko'}">${q.ok ? '✔ Bravo !' : '✘ Non…'} C'est <b>${esc(chordMain(cn))}</b> — ${esc(chordSub(cn))}<br>
       <span class="small">Notes : ${chordTones(q.v.pc, q.v.type)}</span></div>` + levelUpBox(q);
@@ -913,6 +1007,120 @@ function answerGuess(i){
   q.levelUp = checkLevelUp();
   AU.chord(q.v.frets);
   renderChordHead(); renderGuess();
+}
+
+/* ---- Notes de l'accord : théorie et exercices ---- */
+function ivLab(type, i){ return type==='sus2' && i===2 ? '2' : type==='dim7' && i===9 ? '𝄫7' : IV_LABEL[i]; }
+const ROLE_FR = {0:'tonique (fondamentale)',2:'neuvième',3:'tierce mineure',4:'tierce majeure',5:'quarte',6:'quinte diminuée',7:'quinte',8:'quinte augmentée',9:'sixte',10:'septième mineure',11:'septième majeure'};
+const roleFr = (type, i) => type==='sus2' && i===2 ? 'seconde' : type==='dim7' && i===9 ? 'septième diminuée' : ROLE_FR[i];
+const FORMULA = {
+  maj:'tonique + tierce majeure (4 demi-tons) + quinte (7 demi-tons). Astuce : 4 puis 3 demi-tons.',
+  min:'tonique + tierce mineure (3 demi-tons) + quinte (7). Astuce : 3 puis 4 demi-tons. Seule la tierce change par rapport au majeur.',
+  '5':'tonique + quinte (7 demi-tons), sans tierce : ni majeur ni mineur.',
+  '7':'accord majeur + septième mineure (10 demi-tons, un ton sous l\'octave).',
+  m7:'accord mineur + septième mineure (10 demi-tons).',
+  maj7:'accord majeur + septième majeure (11 demi-tons, un demi-ton sous l\'octave).',
+  sus2:'la tierce est remplacée par la seconde (2 demi-tons) : 1 – 2 – 5.',
+  sus4:'la tierce est remplacée par la quarte (5 demi-tons) : 1 – 4 – 5.',
+  add9:'accord majeur + neuvième (la seconde, 2 demi-tons, jouée une octave plus haut).',
+  '6':'accord majeur + sixte (9 demi-tons).',
+  '9':'accord de septième (1 – 3 – 5 – ♭7) + neuvième.',
+  m7b5:'tonique + tierce mineure (3) + quinte diminuée (6) + septième mineure (10).',
+  dim7:'des tierces mineures empilées : 0, 3, 6, 9 demi-tons.',
+  aug:'tonique + tierce majeure (4) + quinte augmentée (8) : deux tierces majeures empilées.',
+};
+// Règle chromatique : les 12 demi-tons à partir de la tonique, notes de l'accord en couleur
+function ruler(pc, type){
+  const arr = chordSpelling(pc, type), ivs = TYPES[type].iv.map(i => i % 12);
+  let h = '<div class="ruler">';
+  for (let i=0; i<12; i++){
+    const inC = ivs.includes(i);
+    h += `<div class="${inC ? (i===0 ? 'r0' : 'in') : ''}"><b>${noteShort((pc+i)%12, inC ? arr : spellArr())}</b><span>${inC ? ivLab(type, i) : i}</span></div>`;
+  }
+  return h + '</div><div class="small muted" style="margin-top:2px">Une case = un demi-ton (une case du manche). Sous les notes de l\'accord : leur rôle ; ailleurs : le nombre de demi-tons depuis la tonique.</div>';
+}
+function theoryCard(types = [...new Set(poolVoicings().map(v => v.type))]){
+  return `<details class="card opts" style="margin-bottom:12px"><summary>📘 Comment se construit un accord ?</summary>
+    <p class="small">Un accord se construit à partir de sa <b>tonique</b> (la note qui lui donne son nom) en comptant des <b>demi-tons</b>.
+    Un demi-ton = une case sur le manche ; un ton = deux cases. Entre Mi–Fa et Si–Do il n'y a qu'un demi-ton.</p>
+    <p class="small">La note la plus importante est la <b>tierce</b> : majeure (4 demi-tons) = son joyeux, mineure (3 demi-tons) = son triste.
+    La <b>quinte</b> (7 demi-tons) renforce la tonique. Les septièmes, sixtes, neuvièmes… ajoutent de la couleur.</p>
+    ${types.map(t => `<div class="kv small" style="display:block"><b>${t==='maj' ? 'Majeur' : TYPES[t].sfx} </b><span class="muted">(${TYPES[t].fr})</span> : ${FORMULA[t]}</div>`).join('')}
+    <p class="small" style="margin-bottom:0">Méthode pour s'en souvenir : apprends d'abord les accords majeurs (1 – 3 – 5),
+    puis dérive les autres : mineur = tierce baissée d'un demi-ton, 7 = on ajoute la note un ton sous l'octave, etc.</p></details>`;
+}
+function noteChoiceLabel(pc){
+  const fr = NATURAL[pc] ? enToFr(N_SHARP[pc]) : enToFr(N_SHARP[pc]) + '/' + enToFr(N_FLAT[pc]);
+  const en = NATURAL[pc] ? N_SHARP[pc] : N_SHARP[pc] + '/' + N_FLAT[pc];
+  return {main: S.notation==='en' ? en : fr, sub: S.notation==='both' ? en : ''};
+}
+function renderNotesQ(){
+  const q = chQ, v = q.v, cn = chordName(v.pc, v.type), arr = chordSpelling(v.pc, v.type);
+  const req = chordPcs(v.pc, v.type);
+  let h = '<div class="qcard">';
+  if (q.sub==='spell'){
+    h += `<div class="row"><span class="qlabel grow">Quelles sont les notes de l'accord ?</span><button class="speak" data-act="play">🔊</button></div>
+      <div class="prompt">${esc(chordMain(cn))}<small>${esc(chordSub(cn))} · ${req.length} notes à trouver</small></div>`;
+    if (q.done) h += `<div class="fb ${q.ok?'ok':'ko'}">${q.ok ? '✔ Bravo !' : '✘ Pas tout à fait.'} ${esc(chordMain(cn))} = ${chordTones(v.pc, v.type)}
+      <div class="small" style="margin-top:4px">💡 ${FORMULA[v.type]}</div></div>${ruler(v.pc, v.type)}`;
+    h += '</div><div class="choices n12">' + [0,1,2,3,4,5,6,7,8,9,10,11].map(pc => {
+      const l = noteChoiceLabel(pc), on = q.sel.has(pc), inC = req.includes(pc);
+      const cls = q.done ? (inC && on ? 'right' : inC ? 'missed' : on ? 'wrong' : '') : on ? 'picked' : '';
+      return `<button class="choice ${cls}" data-pc="${pc}" ${q.done?'disabled':''}><b>${l.main}</b>${l.sub?`<span>${l.sub}</span>`:''}</button>`;
+    }).join('') + '</div>';
+    if (!q.done) h += `<div class="btnbar stick"><button class="btn ghost" data-act="clearsel">Effacer</button><button class="btn primary" data-act="check" ${q.sel.size<2?'disabled':''}>Valider (${q.sel.size})</button></div>`;
+    if (q.done) h += '<div class="legend" style="margin:-4px 0 10px"><span><i style="background:var(--ok)"></i>trouvée</span><span><i style="background:var(--warn)"></i>oubliée</span><span><i style="background:var(--ko)"></i>en trop</span></div>';
+  }
+  else if (q.sub==='name'){
+    h += `<div class="row"><span class="qlabel grow">Quel accord forment ces notes ?</span><button class="speak" data-act="play">🔊</button></div>
+      <div class="prompt" style="font-size:26px">${TYPES[v.type].iv.map(i => noteShort((v.pc+i)%12, arr)).join(' – ')}<small>la première note est la tonique</small></div>`;
+    if (q.done) h += `<div class="fb ${q.ok?'ok':'ko'}">${q.ok ? '✔ Bravo !' : '✘ Non…'} C'est <b>${esc(chordMain(cn))}</b> — ${esc(chordSub(cn))}
+      <div class="small" style="margin-top:4px">💡 ${FORMULA[v.type]}</div></div>${ruler(v.pc, v.type)}`;
+    h += '</div><div class="choices">' + q.choices.map((c,i) => {
+      const n = chordName(c.pc, c.type);
+      let cls = ''; if (q.done){ if (c.pc===v.pc && c.type===v.type) cls = 'right'; else if (i===q.picked) cls = 'wrong'; }
+      return `<button class="choice ${cls}" data-i="${i}" ${q.done?'disabled':''}><b>${esc(chordMain(n))}</b><span>${esc(S.notation==='both' ? n.fr : n.desc)}</span></button>`;
+    }).join('') + '</div>';
+  }
+  else {
+    const f = v.frets[q.target], tiv = ((TUNING[q.target] + f) - v.pc + 120) % 12;
+    h += `<div class="row"><span class="qlabel grow">Quel est le rôle de la note « ? »</span><button class="speak" data-act="play">🔊</button></div>
+      <div class="prompt">${esc(chordMain(cn))}<small>${esc(chordSub(cn))}</small></div>
+      ${chordDiagram(v, {size:'g', mark: q.done ? -1 : q.target, roles: q.done, roots:true})}`;
+    if (q.done) h += `<div class="fb ${q.ok?'ok':'ko'}">${q.ok ? '✔ Bravo !' : '✘ Non…'} Sur la corde ${strName(q.target)}, c'est <b>${noteShort((v.pc+tiv)%12, arr)}</b> : la <b>${roleFr(v.type, tiv)}</b> (${ivLab(v.type, tiv)}).
+      <div class="small" style="margin-top:4px">Le schéma montre maintenant le rôle de chaque note (la tonique en rouge).</div></div>`;
+    h += '</div><div class="choices n12">' + [...new Set(TYPES[v.type].iv.map(i => i % 12))].map(i => {
+      let cls = ''; if (q.done){ if (i===tiv) cls = 'right'; else if (i===q.picked) cls = 'wrong'; }
+      return `<button class="choice ${cls}" data-role="${i}" ${q.done?'disabled':''}><b>${ivLab(v.type, i)}</b><span>${roleFr(v.type, i).split(' (')[0]}</span></button>`;
+    }).join('') + '</div>';
+  }
+  if (q.done) h += '<button class="btn primary next" data-act="next">Suivant ➜</button>';
+  h += theoryCard();
+  $('#chArea').innerHTML = h; reveal('#chArea');
+}
+function notesAnswer(ok){
+  const q = chQ; q.done = true; q.ok = ok;
+  record(keyOf(q.v), ok); chRun = ok ? chRun+1 : 0;
+  q.levelUp = checkLevelUp();
+  AU.chord(q.v.frets);
+  renderChordHead(); renderNotesQ();
+  if (q.levelUp) $('#chArea .fb').insertAdjacentHTML('afterend', levelUpBox(q));
+}
+function notesClick(e){
+  const q = chQ; if (q.done && !e.target.closest('[data-act]')) return false;
+  const b = e.target.closest('[data-pc]');
+  if (b && q.sub==='spell'){ const pc = +b.dataset.pc; q.sel.has(pc) ? q.sel.delete(pc) : q.sel.add(pc); AU.play(48 + pc, 0, 0.7); renderNotesQ(); return true; }
+  const c = e.target.closest('[data-i]');
+  if (c && q.sub==='name'){ const ch = q.choices[+c.dataset.i]; q.picked = +c.dataset.i; notesAnswer(ch.pc===q.v.pc && ch.type===q.v.type); return true; }
+  const r = e.target.closest('[data-role]');
+  if (r && q.sub==='role'){ const f = q.v.frets[q.target]; q.picked = +r.dataset.role; notesAnswer(q.picked === ((TUNING[q.target]+f) - q.v.pc + 120) % 12); return true; }
+  const a = e.target.closest('[data-act]'); if (!a) return false;
+  if (a.dataset.act==='clearsel'){ q.sel.clear(); renderNotesQ(); return true; }
+  if (a.dataset.act==='check' && q.sub==='spell'){
+    const req = chordPcs(q.v.pc, q.v.type);
+    notesAnswer(q.sel.size === req.length && req.every(p => q.sel.has(p))); return true;
+  }
+  return false;
 }
 
 /* ---- Placer les doigts ---- */
@@ -952,11 +1160,11 @@ function renderPlace(){
   }
   h += '</div>';
   if (!q.done){
-    h += `<div class="btnbar"><button class="btn ghost" data-act="hear">🔊 Écouter</button><button class="btn ghost" data-act="clear">Effacer</button>
+    h += `<div class="btnbar stick"><button class="btn ghost" data-act="hear">🔊 Écouter</button><button class="btn ghost" data-act="clear">Effacer</button>
       <button class="btn primary" data-act="check">Valider</button></div>
       <button class="btn ghost" style="width:100%;margin-bottom:12px" data-act="giveup">Je ne sais pas, voir la solution</button>`;
   } else {
-    h += '<div class="btnbar">' + (q.res && !q.res.ok ? '<button class="btn ghost" data-act="retry">↺ Réessayer</button>' : '')
+    h += '<div class="btnbar stick">' + (q.res && !q.res.ok ? '<button class="btn ghost" data-act="retry">↺ Réessayer</button>' : '')
       + '<button class="btn primary" data-act="next">Suivant ➜</button></div>';
   }
   $('#chArea').innerHTML = h; reveal('#chArea');
@@ -1007,6 +1215,7 @@ $('#chArea').onclick = e => {
   if (!chQ) return;
   const t = tapOf(e); if (t){ placeTap(t); return; }
   const ch = e.target.closest('[data-i]'); if (ch && chQ.mode==='guess'){ answerGuess(+ch.dataset.i); return; }
+  if (chQ.mode==='notes' && notesClick(e)) return;
   const ref = e.target.closest('[data-ref]'); if (ref){ AU.chord(chQ.refs[+ref.dataset.ref].frets); return; }
   const a = e.target.closest('[data-act]'); if (!a) return;
   const act = a.dataset.act, q = chQ;
@@ -1507,7 +1716,7 @@ function renderDico(){
       return `<button class="chip ${S.dcRoot===pc?'on':''}" data-root="${pc}">${lab}${pc===6?'':''}</button>`;
     }).join('');
     const vs = VOICINGS.filter(v => v.pc===S.dcRoot).sort((a,b) => TYPE_ORDER.indexOf(a.type) - TYPE_ORDER.indexOf(b.type) || CATS.findIndex(c => c.id===a.cat) - CATS.findIndex(c => c.id===b.cat));
-    $('#dcArea').innerHTML = `<p class="small muted" style="margin:0 0 10px">Touche un accord pour l'écouter (deux fois : en arpège). Les notes rouges sont la fondamentale.</p><div class="diaggrid">`
+    $('#dcArea').innerHTML = theoryCard(TYPE_ORDER) + `<p class="small muted" style="margin:0 0 10px">Touche un accord pour l'écouter (deux fois : en arpège). Les notes rouges sont la fondamentale.</p><div class="diaggrid">`
       + vs.map(v => { const cn = chordName(v.pc, v.type);
         return `<div class="dcard" data-v="${esc(v.id)}"><b>${esc(chordMain(cn))}</b><div class="small muted">${esc(chordSub(cn))}</div>${chordDiagram(v, {size:'m', labels:true, roots:true})}
           <div class="small" style="margin-top:4px">${chordTones(v.pc, v.type)}</div></div>`; }).join('') + '</div>';
@@ -1576,6 +1785,7 @@ function renderProg(){
   $('#pgNeck').innerHTML = board({from:1, to:12, open:true, numbers:true, dots, gap: v?40:32, cell: v?34:52, openLen:28, maxw: v?320:900});
   $('#scr-prog').querySelectorAll('[data-set]').forEach(el => setSeg(el, S[el.dataset.set]));
   $('#scr-prog').querySelectorAll('[data-chk]').forEach(el => el.checked = !!S[el.dataset.chk]);
+  $('#cfgTimbre').innerHTML = Object.keys(TIMBRES).map(k => `<button data-v="${k}" class="${S.timbre===k?'on':''}">${TIMBRES[k].name.replace(' (', '<br><span class="small muted">(').replace(')', ')</span>')}</button>`).join('');
   $('#cfgVol').value = S.volume; $('#cfgGoal').value = S.goal;
 }
 $('#scr-prog').addEventListener('click', e => {
@@ -1588,6 +1798,9 @@ $('#scr-prog').addEventListener('change', e => {
   if (k==='sound' && !S.sound) AU.stop();
   renderProg();
 });
+$('#cfgTimbre').onclick = e => { const b = e.target.closest('button'); if (!b) return; S.timbre = b.dataset.v; saveS(); AU.setTimbre(); renderProg(); AU.chord(S.timbre==='drive' ? [3,5,5,-1,-1,-1] : [3,2,0,0,0,3]); };
+$('#tryChord').onclick = () => AU.chord(S.timbre==='drive' ? [3,5,5,-1,-1,-1] : [-1,3,2,0,1,0]);
+$('#tryRiff').onclick = () => { if (!AU.init()) return; AU.stop(); [[1,5],[1,8],[2,5],[2,7],[3,5],[3,7],[2,7],[2,5]].forEach(([s,f],i) => AU.play(TUNING[s]+f, i*0.22, 0.85, s)); };
 $('#cfgVol').oninput = e => { S.volume = +e.target.value; saveS(); if (AU.out) AU.out.gain.value = S.volume; };
 $('#cfgVol').onchange = () => AU.note(3, 2);
 $('#cfgGoal').onchange = e => { S.goal = Math.max(1, +e.target.value || 30); saveS(); refreshHeader(); renderProg(); };
