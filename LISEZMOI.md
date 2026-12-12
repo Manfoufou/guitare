@@ -1,4 +1,4 @@
-# Guitare v1.0 : accords et notes du manche (PWA)
+# Guitare v1.1 : accords et notes du manche (PWA)
 
 Application pour mémoriser les **accords de guitare** et les **notes sur le manche**, dans le même esprit
 que l'application Vocabulaire. C'est une **application web installable (PWA)** : une fois installée sur Android,
@@ -27,7 +27,16 @@ elle a son icône, s'ouvre en plein écran et **fonctionne sans connexion Intern
   - En cas d'erreur, elle explique : note manquante, note en trop (avec la corde), basse qui n'est pas la fondamentale
     (renversement, ex. C/E), écart de cases impossible, plus de 4 doigts nécessaires.
   - Puis elle montre les positions de référence (touche-les pour les écouter). Bouton **Réessayer**.
-- **Catégories** (cumulables, dans « Options ») : ouverts de base, 7e/maj7/sus (ouverts), power chords,
+- **📈 Parcours progressif** (par défaut, v1.1) : 17 niveaux dans l'ordre classique d'apprentissage :
+  1. Mi, La, Ré · 2. Mim, Lam, Rém · 3. Sol, Do · 4. Mi7, La7, Ré7 · 5. Sol7, Do7, Si7 · 6. m7 et maj7 (Lam7, Mim7, Rém7, Domaj7, Famaj7)
+  · 7. le petit Fa · 8. sus et add9 · 9. power chords · 10–11. barré forme de Mi (Fa, Sol, La ; Fam, Fa♯m, Solm)
+  · 12–13. barré forme de La (Si♭, Si, Do, Ré ; Sim, Dom, Do♯m) · 14. barrés 7 et m7 · 15. maj7 ouverts
+  · 16. tous les barrés et power chords (12 tons) · 17. accords avancés.
+  - Un niveau se débloque quand **80 % de ses accords sont maîtrisés** (3 bonnes réponses d'affilée). Les accords des niveaux précédents continuent de revenir en révision ; ceux du niveau en cours sortent deux fois plus souvent.
+  - Progression séparée pour « Reconnaître » et « Placer ». Les mauvaises réponses proposées sont prises parmi les accords déjà vus.
+  - En mode Placer, la forme demandée est indiquée (position ouverte, barré sur la 6e ou la 5e corde).
+  - Boutons « Niveau précédent » et « Je connais déjà : niveau suivant » dans les options.
+- **🎛️ Libre** : choix des **catégories** (cumulables, dans « Options ») : ouverts de base, 7e/maj7/sus (ouverts), power chords,
   barrés majeurs/mineurs, barrés 7/m7, avancés (maj7, m7♭5, dim7, 6, 9, aug…). 128 accords, 181 positions.
 
 ### 🎯 Notes
@@ -39,13 +48,23 @@ elle a son icône, s'ouvre en plein écran et **fonctionne sans connexion Intern
 - **Options** : cordes travaillées, cases (0–3, 0–5, 0–7, 0–12, 0–15), notes naturelles seulement.
   Conseil : commencer par les cases 0–5 en notes naturelles, puis élargir.
 
+### 🎼 Gammes (v1.1)
+Pentatonique **mineure**, **majeure** et **gamme blues** (penta mineure + note bleue ♭5, en violet), dans les 12 tonalités et les **5 positions** (motifs de 2 notes par corde ; la position 1 commence par la tonique sur la 6e corde).
+- **👀 Voir** : la position (ou plusieurs, ou le manche entier) avec les degrés (1, ♭3, 4, 5, ♭7) ou les noms des notes, la gamme relative,
+  et **▶ Monter et descendre** : l'appli joue la gamme en allumant chaque note, au tempo choisi (40 à 200), pour jouer avec elle.
+- **✍️ Compléter** : place toutes les notes d'une position (avec ou sans l'aide des toniques). Les erreurs sont comptées.
+- **🔢 Degrés** : une note de la position est marquée « ? », dis quel degré c'est (tonique, ♭3, 5, ♭7…) : la base pour viser les bonnes notes en solo.
+- **🎧 Imiter** : l'appli joue une courte phrase (3 à 6 notes) dans la position ; rejoue-la à l'oreille (🐢 pour l'écouter lentement).
+- La **progression conseillée** est rappelée dans les options : position 1 de La mineur → compléter → degrés → autres tonalités → positions 2 et 5, puis 3 et 4 → imiter → blues → penta majeure.
+
 ### 📖 Dico
 - **Accords** : tous les accords d'une fondamentale, avec le nom des notes et leur rôle. Touche pour écouter, une deuxième fois pour l'arpège.
 - **Le manche** : toutes les notes des cases 0 à 12, ou seulement une note (ex. tous les Sol). Touche une case pour l'entendre.
 
 ### 📊 Progrès
 - Objectif de réponses du jour, série de jours 🔥, taux de réussite.
-- Tableau des accords : maîtrisé (3 justes d'affilée), en cours, raté, jamais vu — pour reconnaître et pour placer.
+- Niveau atteint dans le parcours, tableau des accords par niveau : maîtrisé (3 justes d'affilée), en cours, raté, jamais vu — pour reconnaître et pour placer.
+- Gammes : chaque position (compléter / imiter) et chaque degré.
 - **Carte du manche** : chaque case colorée selon ta réussite (rouge = à travailler).
 - Réglages : notation **Do Ré Mi / C D E / les deux**, dièses ou bémols, manche vertical ou horizontal
   (auto : vertical sur téléphone, horizontal sur grand écran), **gaucher**, son, volume, objectif du jour.
