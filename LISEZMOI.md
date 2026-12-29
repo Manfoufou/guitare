@@ -1,4 +1,4 @@
-# Guitare v1.6 : accords et notes du manche (PWA)
+# Guitare v1.7 : accords et notes du manche (PWA)
 
 Application pour mémoriser les **accords de guitare** et les **notes sur le manche**, dans le même esprit
 que l'application Vocabulaire. C'est une **application web installable (PWA)** : une fois installée sur Android,
@@ -102,6 +102,11 @@ Quatre sons **synthétiques** (corde pincée calculée, algorithme Karplus-Stron
 Pense à monter le volume « multimédia » du téléphone.
 
 Crédits (licence CC-BY 3.0) : voir `sons/CREDITS.txt`. Ne pas supprimer ce fichier : citer la source est la condition d'utilisation des sons.
+
+## L'écoute au micro
+Depuis la v1.7, l'appli repère chaque attaque, puis compare le son juste avant et juste après pour trouver la note qui vient d'apparaître,
+même si d'autres cordes résonnent encore. Les chocs et frottements sont ignorés. Réglée sur de vrais enregistrements de guitare.
+Joue une corde à la fois, téléphone tout près. Le son est analysé sur le téléphone, rien n'est envoyé.
 
 ## Installer sur le téléphone
 

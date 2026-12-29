@@ -368,7 +368,7 @@ details.opts[open] summary::before{content:'▾ '}
     <h2>Zone dangereuse</h2>
     <button class="btn danger" id="btnReset" style="width:100%">Remettre toutes les statistiques à zéro</button>
   </div>
-  <p class="small muted center">Guitare · v1.6 · accordage standard (Mi La Ré Sol Si Mi) · données stockées uniquement sur cet appareil</p>
+  <p class="small muted center">Guitare · v1.7 · accordage standard (Mi La Ré Sol Si Mi) · données stockées uniquement sur cet appareil</p>
   <p class="small muted center">Sons enregistrés : University of Iowa (folk) et quartertone / Freesound (classique), via <a href="https://github.com/nbrosowsky/tonejs-instruments">tonejs-instruments</a>, licence <a href="https://creativecommons.org/licenses/by/3.0/">CC-BY 3.0</a>, notes raccourcies.</p>
 </section>
 </main>
@@ -1549,33 +1549,44 @@ function yinPitch(buf, sr){
   }
   return 0;
 }
-// Amplitudes des 6 premières harmoniques de chaque note possible (40 à 81)
-const NN = {lo:40, hi:81, win:null};
+// Amplitudes des 8 premières harmoniques de chaque note possible (40 à 81)
+const NN = {lo:40, hi:81, H:8, win:null};
 function harmAmps(buf, sr){
   const N = buf.length;
   if (!NN.win || NN.win.length !== N){ NN.win = new Float32Array(N); for (let i=0; i<N; i++) NN.win[i] = 0.5 - 0.5*Math.cos(2*Math.PI*i/(N-1)); }
-  const x = new Float32Array(N); for (let i=0; i<N; i++) x[i] = buf[i]*NN.win[i];
-  const out = [];
-  for (let m=NN.lo; m<=NN.hi; m++) for (let h=1; h<=6; h++){
-    const c = 2*Math.cos(2*Math.PI*h*440*Math.pow(2,(m-69)/12)/sr); let a = 0, b = 0;
+  const x = new Float32Array(N), known = {}, out = []; let e = 0;
+  for (let i=0; i<N; i++){ x[i] = buf[i]*NN.win[i]; e += buf[i]*buf[i]; }
+  for (let m=NN.lo; m<=NN.hi; m++) for (let h=1; h<=NN.H; h++){
+    const f = h*440*Math.pow(2, (m-69)/12), k = (h & (h-1)) === 0 ? m + 12*Math.log2(h) : -1;   // h = 1, 2, 4, 8 : déjà calculées à l'octave
+    if (f > 5000){ out.push(0); continue; }
+    if (k >= 0 && known[k] !== undefined){ out.push(known[k]); continue; }
+    const c = 2*Math.cos(2*Math.PI*f/sr); let a = 0, b = 0;
     for (let i=0; i<N; i++){ const t = x[i] + c*a - b; b = a; a = t; }
-    out.push(Math.sqrt(Math.max(0, a*a + b*b - c*a*b)) / N);
+    const v = Math.sqrt(Math.max(0, a*a + b*b - c*a*b)) / N;
+    if (k >= 0) known[k] = v;
+    out.push(v);
   }
+  out.power = e/N;
   return out;
 }
-// Nouvelle note d'une gamme enchaînée : celle dont les harmoniques ont le plus augmenté depuis l'attaque
-function attackedNote(pre, post, sr){
-  const A = harmAmps(pre, sr), B = harmAmps(post, sr); let best = 0, bm = 0; const sc = {};
-  for (let m=NN.lo, k=0; m<=NN.hi; m++){
-    let v = 0; for (let h=1; h<=6; h++, k++) v += Math.sqrt(Math.max(0, B[k] - A[k])) * (h===1 ? 1.2 : 1);
-    sc[m] = v; if (v > best){ best = v; bm = m; }
+// Nouvelle note : celle dont les harmoniques ont le plus augmenté entre A (avant l'attaque) et B (après). 0 si ce n'est pas une note.
+function attackedNote(A, B){
+  const H = NN.H, n = NN.hi - NN.lo + 1, D = B.map((v, k) => Math.sqrt(Math.max(0, v - A[k]))), sc = []; let top = 0;
+  for (let i=0; i<n; i++){
+    let v = 0; for (let h=1; h<=H; h++) v += D[i*H+h-1] * (h===1 ? 1.2 : h > 6 ? 0.7 : 1);
+    sc.push(v); if (v > sc[top]) top = i;
   }
-  // une corde grave peut ressembler à son octave (ou à une harmonique) : on garde la plus grave si ses harmoniques sont bien là
-  for (const d of [28, 24, 19, 12]) if (sc[bm-d] > 0.72*best) return bm - d;
-  return bm;
+  // rapport entre les harmoniques propres à la note i et celles qu'elle partage avec la note q fois plus aiguë
+  const own = (i, q) => { let o = 0, no = 0, s = 0, ns = 0; for (let h=1; h<=H; h++){ if (h%q){ o += D[i*H+h-1]; no++; } else { s += D[i*H+h-1]; ns++; } } return (o/no) / (s/ns || 1e-9); };
+  let r = top;
+  for (const [d, q] of [[24,4], [19,3], [12,2]]) if (top-d >= 0 && sc[top-d] > 0.5*sc[top] && own(top-d, q) > 0.45){ r = top-d; break; }
+  for (const [d, q] of [[12,2], [19,3]]) if (r+d < n && own(r, q) < 0.3){ r += d; break; }
+  // choc, frottement… : l'énergie n'est pas sur les harmoniques d'une note
+  let e = 0; for (let h=0; h<H; h++) e += B[r*H+h]*B[r*H+h];
+  return 8*e > 0.3*B.power ? NN.lo + r : 0;
 }
 const MIC = {
-  on:false, seq:false, prev:[], ctx:null, stream:null, timer:0, tok:0, hold:true, floor:0.001, hist:[], fresh:false, onsetT:0, last:-1, cnt:0, onNote:null, lock:null,
+  on:false, seq:false, prev:[], ctx:null, stream:null, timer:0, tok:0, hold:true, floor:0.001, hist:[], fresh:false, pre:null, onsetT:0, onNote:null, lock:null,
   async start(){
     const tok = ++this.tok;
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw new Error('nomic');
@@ -1604,35 +1615,34 @@ const MIC = {
     if (this.lock) this.lock.release().catch(() => {});
     this.stream = this.ctx = this.src = this.lock = null;
   },
-  reset(){ this.hist = []; this.prev = []; this.onsetT = -1e4; this.fresh = false; this.cnt = 0; this.last = -1; },
+  reset(){ this.hist = []; this.prev = []; this.onsetT = -1e4; this.fresh = false; },
   // Une note n'est jugée qu'après une nouvelle attaque : la corde précédente qui résonne encore est ignorée
   process(buf, sr, t){
     let e = 0; for (let i=buf.length-2048; i<buf.length; i++) e += buf[i]*buf[i];
     const rms = Math.sqrt(e/2048);
-    this.floor = Math.min(0.02, Math.max(0.0005, Math.min(rms, this.floor*1.01)));
+    this.floor = Math.min(0.005, Math.max(0.0005, Math.min(rms, this.floor*1.002)));   // monte lentement : des cordes qui résonnent ne sont pas du bruit de fond
     const thr = Math.max(0.0025, this.floor*3), loud = rms > thr;
     const f = loud ? yinPitch(buf, sr) : 0, n = f ? 69 + 12*Math.log2(f/440) : 0, m = Math.round(n);
     micMeter(rms, f ? m : null, n - m);
     if (this.hold) return;
-    if (this.seq){ this.processSeq(buf, sr, t, loud); return; }
-    const h = this.hist; h.push({t, rms}); while (h[0].t < t - 300) h.shift();
-    if (loud && h.length > 2 && rms > 1.6*Math.min(...h.map(x => x.rms)) && t - this.onsetT > 350){ this.fresh = true; this.onsetT = t; this.cnt = 0; this.last = -1; }
-    if (!this.fresh || t - this.onsetT < 80) return;
-    if (t - this.onsetT > 2000){ this.fresh = false; return; }
-    if (!f || m < 39 || m > 81){ this.cnt = 0; return; }
-    if (m === this.last) this.cnt++; else { this.last = m; this.cnt = 1; }
-    if (this.cnt >= 4){ this.fresh = false; this.cnt = 0; if (this.onNote) this.onNote(m); }
-  },
-  // Gamme enchaînée : l'attaque se repère aux aigus du coup de médiator, puis on compare avant / après
-  processSeq(buf, sr, t, loud){
-    let e = 0; for (let i=buf.length-1024; i<buf.length; i++){ const x = buf[i] - buf[i-1]; e += x*x; }
-    const hf = Math.sqrt(e/1024), h = this.hist, P = this.prev;
-    h.push({t, hf}); while (h[0].t < t - 170) h.shift();
-    P.push(buf.slice()); if (P.length > 4) P.shift();
-    if (!this.fresh && loud && h.length > 2 && P.length > 2 && t - this.onsetT > 200 && hf > 1.4*Math.min(...h.map(x => x.hf))){
-      this.fresh = true; this.onsetT = t; this.pre = P[P.length-3];
+    // attaque : coup de médiator (aigus) ou hausse du volume, sur les 20 dernières ms
+    let d = 0, r = 0; for (let i=buf.length-1024; i<buf.length; i++){ const x = buf[i] - buf[i-1]; d += x*x; r += buf[i]*buf[i]; }
+    const hf = Math.sqrt(d/1024), vol = Math.sqrt(r/1024), h = this.hist, P = this.prev, since = t - this.onsetT;
+    h.push({hf, vol, t}); while (h[0].t < t - 170) h.shift();
+    P.push({buf:buf.slice(), a:null}); if (P.length > 4) P.shift();
+    const amps = x => x.a || (x.a = harmAmps(x.buf, sr));
+    const emit = (A, B) => { this.fresh = false; this.hist = []; const n = attackedNote(A, B); if (n && this.onNote) this.onNote(n); };
+    if (this.fresh){ if (since >= 90) emit(this.pre, amps(P[P.length-1])); return; }
+    if (!loud || h.length < 3 || P.length < 3) return;
+    if (since > (this.seq ? 170 : 350) && (hf > 1.4*Math.min(...h.map(x => x.hf)) || vol > 1.35*Math.min(...h.map(x => x.vol)))){
+      this.fresh = true; this.onsetT = t; this.pre = amps(P[P.length-3]); return;
     }
-    if (this.fresh && t - this.onsetT >= 90){ this.fresh = false; this.hist = []; const m = attackedNote(this.pre, buf, sr); if (this.onNote) this.onNote(m); }
+    // gamme enchaînée : note jouée doucement, sans attaque nette, mais dont la hauteur est nouvelle
+    if (this.seq && since > 300 && P.length > 3){
+      const A = amps(P[0]), B = amps(P[3]); let up = 0, tot = 0;
+      for (let i=0; i<B.length; i+=NN.H){ let v = 0, w = 0; for (let k=i; k<i+NN.H; k++){ const x = Math.max(0, B[k]-A[k]); v += x*x; w += B[k]*B[k]; } up = Math.max(up, v); tot = Math.max(tot, w); }
+      if (up > 0.5*tot){ this.onsetT = t; P.length = 0; emit(A, B); }
+    }
   },
 };
 let sayTok = 0, sayUtt = null;
@@ -1946,7 +1956,7 @@ function scHear(m){
   }
   // l'octave exacte n'est pas exigée : dans une gamme jouée note à note, elle ne peut guère être fausse
   const is = p => p && (m - p.p) % 12 === 0;
-  if (q.idx && is(q.seq[q.idx+1]) && !is(q.seq[q.idx]) && !is(q.seq[q.idx-1]) && !q.bad.has(q.idx)){ q.skips++; q.idx++; }
+  if (q.idx && is(q.seq[q.idx+1]) && !is(q.seq[q.idx]) && !is(q.seq[q.idx-1])){ if (!q.bad.has(q.idx)) q.skips++; q.idx++; }   // après une erreur, continuer la gamme suffit
   const want = q.seq[q.idx];
   if (is(want)){
     if (!q.idx) q.t0 = performance.now();

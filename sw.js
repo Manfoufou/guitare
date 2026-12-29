@@ -1,5 +1,5 @@
 // Service worker : permet à l'application de fonctionner hors connexion.
-const CACHE = 'guitare-v1.6';
+const CACHE = 'guitare-v1.7';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 // Sons enregistrés : cache à part, gardé d'une version à l'autre pour ne les télécharger qu'une fois
 const SONS = 'guitare-sons-1';
