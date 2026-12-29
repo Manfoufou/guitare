@@ -1,0 +1,12 @@
+Enregistrements de guitare utilisés par l'application Guitare
+
+Source  : tonejs-instruments, de Nicholaus P. Brosowsky
+          https://github.com/nbrosowsky/tonejs-instruments
+Licence : Creative Commons Attribution 3.0 (CC-BY 3.0)
+          https://creativecommons.org/licenses/by/3.0/
+
+steel-*.mp3 : guitare acoustique, enregistrements d'origine University of Iowa
+nylon-*.mp3 : guitare classique, d'origine Freesound, paquet 11573
+              « classicalguitar-multisampled » de quartertone
+
+Modifications : sélection de 25 notes, durée limitée à 5 secondes, fichiers renommés (la note classique « D5 » d'origine est en fait un ré dièse : nylon-Ds5).

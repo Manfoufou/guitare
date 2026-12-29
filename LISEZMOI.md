@@ -1,4 +1,4 @@
-# Guitare v1.5 : accords et notes du manche (PWA)
+# Guitare v1.6 : accords et notes du manche (PWA)
 
 Application pour mémoriser les **accords de guitare** et les **notes sur le manche**, dans le même esprit
 que l'application Vocabulaire. C'est une **application web installable (PWA)** : une fois installée sur Android,
@@ -93,11 +93,15 @@ Comme pour le vocabulaire, les éléments ratés ou jamais vus reviennent plus s
 ceux réussis 3 fois d'affilée beaucoup moins. Les statistiques restent **uniquement sur le téléphone**.
 
 ## Le son
-Le son est **synthétisé** dans le téléphone (algorithme de corde pincée Karplus-Strong) : pas de fichiers audio,
-fonctionne hors connexion, chaque note est juste. Depuis la v1.2, **4 sons au choix** (Progrès → Réglages → Son de guitare,
-avec boutons « Essayer ») : **Folk** (cordes acier, résonance de caisse), **Classique** (nylon, plus doux), **Électrique clair**,
-**Électrique saturé** (idéal pour les power chords et la gamme blues). Les accords sont grattés de la corde grave à l'aiguë.
+Depuis la v1.6, deux **vraies guitares enregistrées** : **folk** (par défaut) et **classique**. 25 notes sont enregistrées (dossier `sons/`, 2,3 Mo) ;
+les autres sont déduites de la note la plus proche. Elles sont téléchargées une seule fois, puis disponibles hors connexion.
+Tant qu'elles ne sont pas chargées, le son synthétique prend le relais.
+
+Quatre sons **synthétiques** (corde pincée calculée, algorithme Karplus-Strong) restent au choix : folk, classique, électrique clair,
+électrique saturé (idéal pour les power chords et la gamme blues). Choix dans Progrès → Réglages → Son de guitare, avec boutons « Essayer ».
 Pense à monter le volume « multimédia » du téléphone.
+
+Crédits (licence CC-BY 3.0) : voir `sons/CREDITS.txt`. Ne pas supprimer ce fichier : citer la source est la condition d'utilisation des sons.
 
 ## Installer sur le téléphone
 

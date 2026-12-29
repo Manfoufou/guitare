@@ -48,6 +48,7 @@ nav button.on{color:var(--accent);font-weight:650}
 .seg{display:flex;background:var(--line);border-radius:12px;padding:3px;gap:3px}
 .seg button{flex:1;border:0;background:none;padding:8px 6px;border-radius:9px;font-size:14px;color:var(--ink);cursor:pointer}
 #scMode button{font-size:12.5px;padding:8px 1px}
+#cfgTimbre{display:grid;grid-template-columns:1fr 1fr}
 .seg button.on{background:var(--card);box-shadow:var(--shadow);font-weight:650}
 .chip{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:20px;padding:6px 12px;font-size:13px;cursor:pointer}
 .chip.on{background:var(--accent);border-color:var(--accent);color:#fff}
@@ -367,7 +368,8 @@ details.opts[open] summary::before{content:'▾ '}
     <h2>Zone dangereuse</h2>
     <button class="btn danger" id="btnReset" style="width:100%">Remettre toutes les statistiques à zéro</button>
   </div>
-  <p class="small muted center">Guitare · v1.5 · accordage standard (Mi La Ré Sol Si Mi) · données stockées uniquement sur cet appareil</p>
+  <p class="small muted center">Guitare · v1.6 · accordage standard (Mi La Ré Sol Si Mi) · données stockées uniquement sur cet appareil</p>
+  <p class="small muted center">Sons enregistrés : University of Iowa (folk) et quartertone / Freesound (classique), via <a href="https://github.com/nbrosowsky/tonejs-instruments">tonejs-instruments</a>, licence <a href="https://creativecommons.org/licenses/by/3.0/">CC-BY 3.0</a>, notes raccourcies.</p>
 </section>
 </main>
 
@@ -523,11 +525,13 @@ function chordSpelling(pc,type){
    ========================================================= */
 const LS_S = 'guitare.cfg.v1', LS_ST = 'guitare.stats.v1';
 const DEF = { notation:'both', acc:'#', orient:'auto', neckSize:'fit', lefty:false, sound:true, autoPlay:true, tapSound:true, volume:0.8, goal:30,
-  timbre:'steel', scr:'chords', chMode:'guess', chNotes:'spell', chPath:'prog', chKnView:'list', chKnF:'all', lvl:{guess:1, place:1}, cats:['open'], ear:false, labels:false,
+  timbre:'rsteel', scr:'chords', chMode:'guess', chNotes:'spell', chPath:'prog', chKnView:'list', chKnF:'all', lvl:{guess:1, place:1}, cats:['open'], ear:false, labels:false,
   ntMode:'name', ntStrings:[0,1,2,3,4,5], ntMax:5, ntNat:true, ntFind:'one', ntMic:'one', dcMode:'chords', dcRoot:0, dcHi:'all',
   scMode:'see', scType:'min', scKey:9, scBoxes:[1], scWhole:false, scLab:'deg', scRoots:true, scMic:'run', scAid:'all', scLen:3, scTempo:80 };
 let S = { ...DEF };
 try { S = { ...DEF, ...JSON.parse(localStorage.getItem(LS_S) || '{}') }; } catch(e){}
+// v1.6 : passage aux vrais enregistrements (une seule fois, le choix reste libre ensuite)
+if (!S.realSnd){ S.realSnd = 1; if (S.timbre==='steel') S.timbre = 'rsteel'; if (S.timbre==='nylon') S.timbre = 'rnylon'; }
 let ST = { items:{}, days:{} };
 try { ST = { items:{}, days:{}, ...JSON.parse(localStorage.getItem(LS_ST) || '{}') }; } catch(e){}
 // Anciennes statistiques (v1.0, par nom d'accord) → par position
@@ -622,14 +626,16 @@ function chordTones(pc,type){
 }
 
 /* =========================================================
-   Son : synthèse de corde pincée (Karplus-Strong amélioré)
-   4 timbres : folk (acier), classique (nylon), électrique clair, électrique saturé.
+   Son : vrais enregistrements (dossier sons/, crédits dans sons/CREDITS.txt)
+   ou synthèse de corde pincée (Karplus-Strong amélioré).
    ========================================================= */
 const TIMBRES = {
-  steel:   {name:'Folk (cordes acier)', bright:0.9,  p:0.3,  pluck:1/9, t60:7,  t60hi:1.8, click:0.22, body:'steel', detune:0.0009, level:3.3},
-  nylon:   {name:'Classique (nylon)',   bright:0.32, p:0.5,  pluck:1/5, t60:5,  t60hi:1.3, click:0,    body:'nylon', detune:0.0004, level:2.3},
-  electric:{name:'Électrique clair',    bright:0.72, p:0.22, pluck:1/7, t60:9,  t60hi:2.6, click:0.1,  body:null,    detune:0.0012, level:1.45},
-  drive:   {name:'Électrique saturé',   bright:0.7,  p:0.2,  pluck:1/7, t60:11, t60hi:3.5, click:0.08, body:null,    detune:0.0014, drive:true, level:0.55},
+  rsteel:  {name:'Vraie guitare folk (enregistrée)',      smp:'steel', syn:'steel', level:1, notes:'E2 G2 As2 Cs3 E3 G3 As3 Cs4 E4 G4 As4 Cs5 D5'},
+  rnylon:  {name:'Vraie guitare classique (enregistrée)', smp:'nylon', syn:'nylon', level:1, notes:'E2 Gs2 B2 D3 Fs3 A3 Cs4 E4 Gs4 B4 Ds5 Fs5'},
+  steel:   {name:'Folk (synthétique)', bright:0.9,  p:0.3,  pluck:1/9, t60:7,  t60hi:1.8, click:0.22, body:'steel', detune:0.0009, level:3.3},
+  nylon:   {name:'Classique (synthétique)',   bright:0.32, p:0.5,  pluck:1/5, t60:5,  t60hi:1.3, click:0,    body:'nylon', detune:0.0004, level:2.3},
+  electric:{name:'Électrique clair (synthétique)',    bright:0.72, p:0.22, pluck:1/7, t60:9,  t60hi:2.6, click:0.1,  body:null,    detune:0.0012, level:1.45},
+  drive:   {name:'Électrique saturé (synthétique)',   bright:0.7,  p:0.2,  pluck:1/7, t60:11, t60hi:3.5, click:0.08, body:null,    detune:0.0014, drive:true, level:0.55},
 };
 const BODY_MODES = { // fréquence, amplitude, durée (s) des résonances de la caisse
   steel:[[98,0.9,0.06],[204,1,0.04],[290,0.6,0.03],[420,0.45,0.02],[580,0.35,0.015],[900,0.25,0.01],[1500,0.15,0.006],[2600,0.08,0.004]],
@@ -637,6 +643,25 @@ const BODY_MODES = { // fréquence, amplitude, durée (s) des résonances de la 
 };
 const AU = {
   ctx:null, out:null, cache:{}, voices:[], chain:[],
+  // Enregistrements : décodés à l'avance ; en attendant (ou s'ils manquent), le son synthétique prend le relais
+  smp:{},
+  load(){
+    const T = this.timbre(), k = T.smp; if (!k || this.smp[k]) return this.smp[k] && this.smp[k].ready;
+    const OC = window.OfflineAudioContext || window.webkitOfflineAudioContext; if (!OC) return;
+    const set = this.smp[k] = {list:[]}, dec = new OC(1, 1, 44100), N = ['C','Cs','D','Ds','E','F','Fs','G','Gs','A','As','B'];
+    return set.ready = Promise.all(T.notes.split(' ').map(async n => {
+      const r = await fetch('sons/' + k + '-' + n + '.mp3'); if (!r.ok) throw new Error(n);
+      const ab = await r.arrayBuffer(), b = await new Promise((ok, ko) => { const p = dec.decodeAudioData(ab, ok, ko); if (p && p.catch) p.catch(ko); });
+      const d = b.getChannelData(0), sr = b.sampleRate; let pk = 0, on = 0, e = 0;
+      for (let i=0; i<d.length; i++) pk = Math.max(pk, Math.abs(d[i]));
+      while (on < d.length && Math.abs(d[on]) < pk*0.05) on++;
+      const w = Math.floor(sr*0.4); for (let i=on; i<on+w && i<d.length; i++) e += d[i]*d[i];
+      const fade = Math.floor(sr*0.25); for (let i=0; i<fade; i++) d[d.length-1-i] *= i/fade;
+      // volumes rapprochés entre les notes (en partie : une guitare n'est pas parfaitement égale)
+      const g = Math.min(2, Math.max(0.6, Math.pow(0.15/Math.sqrt(e/w), 0.7)));
+      set.list.push({m: 12*(+n.slice(-1)+1) + N.indexOf(n.slice(0,-1)), b, at: Math.max(0, on/sr - 0.004), g});
+    })).catch(() => { delete this.smp[k]; });
+  },
   timbre(){ return TIMBRES[S.timbre] || TIMBRES.steel; },
   init(){
     if (!S.sound) return false;
@@ -658,7 +683,8 @@ const AU = {
     const comp = node('DynamicsCompressor', {threshold:-14, ratio:4, attack:0.003, release:0.25});
     comp.connect(c.destination);
     const lvl = node('Gain', {gain: T.level || 1}); lvl.connect(comp);   // volumes équilibrés entre les timbres
-    if (T.drive){
+    if (T.smp) this.out.connect(lvl);
+    else if (T.drive){
       const pre = node('Gain', {gain:7}), hp = node('BiquadFilter', {type:'highpass', frequency:90});
       const ws = node('WaveShaper'); const k = 2.5, N = 2048, curve = new Float32Array(N);
       for (let i=0; i<N; i++){ const x = i/(N-1)*2-1; curve[i] = Math.tanh(k*x)/Math.tanh(k); }
@@ -694,11 +720,11 @@ const AU = {
     }
     return b;
   },
-  setTimbre(){ if (this.ctx){ this.stop(); this.build(); } },
+  setTimbre(){ this.load(); if (this.ctx){ this.stop(); this.build(); } },
   buf(midi){
-    const id = S.timbre + ':' + midi;
+    const T = TIMBRES[this.timbre().syn] || this.timbre(), id = T.name + ':' + midi;
     if (this.cache[id]) return this.cache[id];
-    const T = this.timbre(), sr = this.ctx.sampleRate, f = 440*Math.pow(2,(midi-69)/12), p = T.p;
+    const sr = this.ctx.sampleRate, f = 440*Math.pow(2,(midi-69)/12), p = T.p;
     const N = Math.max(2, Math.floor(sr/f - p));
     const rate = f*(N+p)/sr;                       // correction fine de la justesse
     const len = Math.floor(sr*(T.drive ? 3.6 : 3.2)), b = this.ctx.createBuffer(1, len, sr), d = b.getChannelData(0);
@@ -722,12 +748,16 @@ const AU = {
     if (!this.init()) return;
     const T = this.timbre(), now = this.ctx.currentTime, t = now + 0.02 + when;
     if (str >= 0) this.voices.filter(v => v.str===str).forEach(v => this.kill(v, t));
-    const {b, rate} = this.buf(midi);
+    const set = T.smp && this.smp[T.smp], full = set && set.list.length === T.notes.split(' ').length;
+    if (T.smp && !set) this.load();
+    const smp = full ? set.list.reduce((a, x) => Math.abs(x.m-midi) < Math.abs(a.m-midi) ? x : a) : null;
+    const {b, rate} = smp ? {b:smp.b, rate:Math.pow(2, (midi-smp.m)/12)} : this.buf(midi);
+    if (smp) gain *= smp.g;
     const gn = this.ctx.createGain(); gn.gain.value = gain; gn.connect(this.out);
     // deux sources très légèrement désaccordées : le léger battement d'une vraie corde
-    const srcs = [[rate, 0.6], [rate*(1 + T.detune), 0.4]].map(([r, a]) => {
+    const srcs = (smp ? [[rate, 1]] : [[rate, 0.6], [rate*(1 + (T.detune || 0.0008)), 0.4]]).map(([r, a]) => {
       const src = this.ctx.createBufferSource(); src.buffer = b; src.playbackRate.value = r;
-      const ga = this.ctx.createGain(); ga.gain.value = a; src.connect(ga); ga.connect(gn); src.start(t); return src;
+      const ga = this.ctx.createGain(); ga.gain.value = a; src.connect(ga); ga.connect(gn); src.start(t, smp ? smp.at : 0); return src;
     });
     const v = {srcs, gn, str}; this.voices.push(v);
     srcs[0].onended = () => { this.voices = this.voices.filter(x => x !== v); };
@@ -2217,7 +2247,7 @@ $('#scr-prog').addEventListener('change', e => {
   renderProg();
 });
 $('#pgKnown').onclick = () => { S.chPath = 'known'; S.chKnView = 'list'; S.chKnF = 'all'; chQ = null; show('chords'); };
-$('#cfgTimbre').onclick = e => { const b = e.target.closest('button'); if (!b) return; S.timbre = b.dataset.v; saveS(); AU.setTimbre(); renderProg(); AU.chord(S.timbre==='drive' ? [3,5,5,-1,-1,-1] : [3,2,0,0,0,3]); };
+$('#cfgTimbre').onclick = e => { const b = e.target.closest('button'); if (!b) return; S.timbre = b.dataset.v; saveS(); AU.setTimbre(); renderProg(); const tb = S.timbre; Promise.resolve(AU.load()).then(() => { if (S.timbre===tb) AU.chord(tb==='drive' ? [3,5,5,-1,-1,-1] : [3,2,0,0,0,3]); }); };
 $('#tryChord').onclick = () => AU.chord(S.timbre==='drive' ? [3,5,5,-1,-1,-1] : [-1,3,2,0,1,0]);
 $('#tryRiff').onclick = () => { if (!AU.init()) return; AU.stop(); [[1,5],[1,8],[2,5],[2,7],[3,5],[3,7],[2,7],[2,5]].forEach(([s,f],i) => AU.play(TUNING[s]+f, i*0.22, 0.85, s)); };
 $('#cfgVol').oninput = e => { S.volume = +e.target.value; saveS(); if (AU.out) AU.out.gain.value = S.volume; };
@@ -2245,7 +2275,7 @@ let resizeT; window.addEventListener('resize', () => { clearTimeout(resizeT); re
   if (S.scr==='notes') renderNote(); else if (S.scr==='scales') renderScale(); else if (S.scr==='dico') renderDico(); else if (S.scr==='prog') renderProg();
 }, 200); });
 
-refreshHeader();
+refreshHeader(); AU.load();
 show(S.scr || 'chords');
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js');
 </script>
