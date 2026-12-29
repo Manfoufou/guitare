@@ -1,4 +1,4 @@
-# Guitare v1.3 : accords et notes du manche (PWA)
+# Guitare v1.4 : accords et notes du manche (PWA)
 
 Application pour mémoriser les **accords de guitare** et les **notes sur le manche**, dans le même esprit
 que l'application Vocabulaire. C'est une **application web installable (PWA)** : une fois installée sur Android,
@@ -68,6 +68,9 @@ Pentatonique **mineure**, **majeure** et **gamme blues** (penta mineure + note b
 - **✍️ Compléter** : place toutes les notes d'une position (avec ou sans l'aide des toniques). Les erreurs sont comptées.
 - **🔢 Degrés** : une note de la position est marquée « ? », dis quel degré c'est (tonique, ♭3, 5, ♭7…) : la base pour viser les bonnes notes en solo.
 - **🎧 Imiter** : l'appli joue une courte phrase (3 à 6 notes) dans la position ; rejoue-la à l'oreille (🐢 pour l'écouter lentement).
+- **🎤 Jouer** (v1.4) : tu joues sur ta vraie guitare et le téléphone écoute. Trois niveaux d'aide : toutes les notes affichées, toniques seules, rien.
+  - **Monter et descendre** : toute la position, note par note ; les erreurs sont comptées, la vitesse mesurée (notes / minute) et le record gardé. L'octave n'est pas vérifiée.
+  - **Degré annoncé** : la voix dit « tierce mineure », « quinte »… et tu le joues dans la position.
 - La **progression conseillée** est rappelée dans les options : position 1 de La mineur → compléter → degrés → autres tonalités → positions 2 et 5, puis 3 et 4 → imiter → blues → penta majeure.
 
 ### 📖 Dico
@@ -77,10 +80,10 @@ Pentatonique **mineure**, **majeure** et **gamme blues** (penta mineure + note b
 ### 📊 Progrès
 - Objectif de réponses du jour, série de jours 🔥, taux de réussite.
 - Niveau atteint dans le parcours, tableau des accords par niveau : maîtrisé (3 justes d'affilée), en cours, raté, jamais vu — pour reconnaître et pour placer.
-- Gammes : chaque position (compléter / imiter) et chaque degré.
+- Gammes : chaque position (compléter / imiter / jouer) et chaque degré.
 - **Carte du manche** : chaque case colorée selon ta réussite (rouge = à travailler).
 - Réglages : notation **Do Ré Mi / C D E / les deux**, dièses ou bémols, manche vertical ou horizontal
-  (auto : vertical sur téléphone, horizontal sur grand écran), **gaucher**, son, volume, objectif du jour.
+  (auto : vertical sur téléphone, horizontal sur grand écran), **taille du manche** (petit, ajusté à l'écran, grand), **gaucher**, son, volume, objectif du jour.
 
 ## Apprentissage
 Comme pour le vocabulaire, les éléments ratés ou jamais vus reviennent plus souvent,

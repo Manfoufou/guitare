@@ -47,6 +47,7 @@ nav button.on{color:var(--accent);font-weight:650}
 .center{text-align:center}
 .seg{display:flex;background:var(--line);border-radius:12px;padding:3px;gap:3px}
 .seg button{flex:1;border:0;background:none;padding:8px 6px;border-radius:9px;font-size:14px;color:var(--ink);cursor:pointer}
+#scMode button{font-size:12.5px;padding:8px 1px}
 .seg button.on{background:var(--card);box-shadow:var(--shadow);font-weight:650}
 .chip{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:20px;padding:6px 12px;font-size:13px;cursor:pointer}
 .chip.on{background:var(--accent);border-color:var(--accent);color:#fff}
@@ -266,6 +267,7 @@ details.opts[open] summary::before{content:'▾ '}
       <button data-v="fill">✍️ Compléter</button>
       <button data-v="deg">🔢 Degrés</button>
       <button data-v="ear">🎧 Imiter</button>
+      <button data-v="mic">🎤 Jouer</button>
     </div>
     <div class="seg small" id="scType" style="margin-top:8px">
       <button data-v="min">Penta mineure</button>
@@ -283,6 +285,7 @@ details.opts[open] summary::before{content:'▾ '}
       <ol class="small muted" style="margin:0;padding-left:20px;line-height:1.5">
         <li><b>Penta mineure de La, position 1</b> (cases 5 à 8) : Voir et jouer avec l'appli, lentement.</li>
         <li><b>Compléter</b> la position 1 sans erreur, puis sans l'aide des toniques.</li>
+        <li><b>🎤 Jouer</b> la position 1 sur ta guitare : d'abord avec toutes les notes affichées, puis les toniques seules, puis rien. Cherche zéro erreur avant la vitesse.</li>
         <li><b>Degrés</b> sur la position 1 : savoir où sont la tonique, la ♭3, la 5 et la ♭7 (les notes « d'appui » des solos).</li>
         <li>Position 1 dans <b>d'autres tonalités</b> (🎲 au hasard) : le motif se déplace, la tonique sur la 6e corde guide.</li>
         <li><b>Position 2</b>, puis <b>5</b> (de part et d'autre de la 1), puis <b>3</b> et <b>4</b>. Relie-les avec plusieurs positions à la fois.</li>
@@ -321,7 +324,7 @@ details.opts[open] summary::before{content:'▾ '}
   </div>
   <div class="card">
     <h2>Gammes</h2>
-    <div class="small muted">Positions : premier carré ✍️ compléter · second carré 🎧 imiter. Puis les degrés (exercice 🔢).</div>
+    <div class="small muted">Positions : premier carré ✍️ compléter · deuxième 🎧 imiter · troisième 🎤 jouer. Puis les degrés (exercice 🔢).</div>
     <div id="pgScales"></div>
   </div>
   <div class="card">
@@ -339,6 +342,8 @@ details.opts[open] summary::before{content:'▾ '}
     <div class="seg" data-set="acc"><button data-v="#">Dièses ♯</button><button data-v="b">Bémols ♭</button></div>
     <label class="f">Orientation du manche (notes)</label>
     <div class="seg" data-set="orient"><button data-v="auto">Auto</button><button data-v="v">Vertical</button><button data-v="h">Horizontal</button></div>
+    <label class="f">Taille du manche vertical</label>
+    <div class="seg" data-set="neckSize"><button data-v="small">Petit</button><button data-v="fit">Ajusté à l'écran</button><button data-v="big">Grand</button></div>
     <div class="switch"><span>Gaucher (manche inversé)</span><input type="checkbox" data-chk="lefty"></div>
     <div class="switch"><span>Son activé</span><input type="checkbox" data-chk="sound"></div>
     <div class="switch"><span>Jouer le son à chaque nouvelle question</span><input type="checkbox" data-chk="autoPlay"></div>
@@ -355,7 +360,7 @@ details.opts[open] summary::before{content:'▾ '}
     <h2>Zone dangereuse</h2>
     <button class="btn danger" id="btnReset" style="width:100%">Remettre toutes les statistiques à zéro</button>
   </div>
-  <p class="small muted center">Guitare · v1.3 · accordage standard (Mi La Ré Sol Si Mi) · données stockées uniquement sur cet appareil</p>
+  <p class="small muted center">Guitare · v1.4 · accordage standard (Mi La Ré Sol Si Mi) · données stockées uniquement sur cet appareil</p>
 </section>
 </main>
 
@@ -510,10 +515,10 @@ function chordSpelling(pc,type){
    Réglages et statistiques
    ========================================================= */
 const LS_S = 'guitare.cfg.v1', LS_ST = 'guitare.stats.v1';
-const DEF = { notation:'both', acc:'#', orient:'auto', lefty:false, sound:true, autoPlay:true, tapSound:true, volume:0.8, goal:30,
+const DEF = { notation:'both', acc:'#', orient:'auto', neckSize:'fit', lefty:false, sound:true, autoPlay:true, tapSound:true, volume:0.8, goal:30,
   timbre:'steel', scr:'chords', chMode:'guess', chNotes:'spell', chPath:'prog', lvl:{guess:1, place:1}, cats:['open'], ear:false, labels:false,
   ntMode:'name', ntStrings:[0,1,2,3,4,5], ntMax:5, ntNat:true, ntFind:'one', ntMic:'one', dcMode:'chords', dcRoot:0, dcHi:'all',
-  scMode:'see', scType:'min', scKey:9, scBoxes:[1], scWhole:false, scLab:'deg', scRoots:true, scLen:3, scTempo:80 };
+  scMode:'see', scType:'min', scKey:9, scBoxes:[1], scWhole:false, scLab:'deg', scRoots:true, scMic:'run', scAid:'all', scLen:3, scTempo:80 };
 let S = { ...DEF };
 try { S = { ...DEF, ...JSON.parse(localStorage.getItem(LS_S) || '{}') }; } catch(e){}
 let ST = { items:{}, days:{} };
@@ -737,9 +742,15 @@ function neckOrient(){ return S.orient==='auto' ? (window.innerWidth >= 720 ? 'h
 function board(o){
   const v = (o.orient || neckOrient()) === 'v', lefty = S.lefty;
   const from = o.from, to = o.to, n = to - from + 1;
-  const G = o.gap || 40, L = o.cell || 40, O = o.open ? (o.openLen || 30) : 10, E = 10;
+  const G = o.gap || 40, O = o.open ? (o.openLen || 30) : 10, E = 10;
   const M = Math.round(G*0.6), SIDE = o.numbers ? 20 : (o.startLabel ? 18 : 0);
-  const across = SIDE + 2*M + 5*G, along = O + n*L + E;
+  const across = SIDE + 2*M + 5*G;
+  let L = o.cell || 40;
+  if (v && o.numbers && S.neckSize !== 'big'){   // cases raccourcies pour que le manche tienne à l'écran
+    const zoom = Math.min(window.innerWidth - 56, o.maxw || across) / across;
+    L = Math.min(L, Math.max(18, (window.innerHeight * (S.neckSize==='small' ? 0.4 : 0.52) / zoom - O - E) / n));
+  }
+  const along = O + n*L + E;
   const W = v ? across : along, H = v ? along : across;
   const cpos = s => SIDE + M + (v ? (lefty ? 5-s : s) : 5-s)*G;
   const fa = a => (!v && lefty) ? along - a : a;
@@ -773,7 +784,7 @@ function board(o){
   } else if (o.startLabel && from > 1){
     const [x,y] = P(aCell(from), SIDE/2); h += `<text x="${x}" y="${y}" class="num" style="font-size:${Math.max(9,L*0.45)}px">${from}</text>`;
   }
-  const r = Math.min(G, L)*0.36;
+  const r = L < G ? Math.min(G*0.36, L*0.44) : G*0.36;
   if (o.marks) o.marks.forEach((m,s) => {
     if (!m) return;
     const [x,y] = P(aCell(0), cpos(s)), q = Math.min(r*0.55, O*0.28);
@@ -831,10 +842,10 @@ function refreshHeader(){
 }
 function setSeg(el, val){ el.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === String(val))); }
 function show(scr){
-  S.scr = scr; saveS();
+  const prev = S.scr; S.scr = scr; saveS();
   document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.scr === scr));
   document.querySelectorAll('.screen').forEach(s => s.classList.toggle('on', s.id === 'scr-' + scr));
-  AU.stop(); if (scr!=='notes') micOff();
+  AU.stop(); if (scr!==prev) micOff();
   if (scr==='chords') initChords();
   if (scr==='notes') initNotes();
   if (scr==='scales') initScales(); else if (typeof scStop === 'function') scStop();
@@ -1465,8 +1476,33 @@ function yinPitch(buf, sr){
   }
   return 0;
 }
+// Amplitudes des 6 premières harmoniques de chaque note possible (40 à 81)
+const NN = {lo:40, hi:81, win:null};
+function harmAmps(buf, sr){
+  const N = buf.length;
+  if (!NN.win || NN.win.length !== N){ NN.win = new Float32Array(N); for (let i=0; i<N; i++) NN.win[i] = 0.5 - 0.5*Math.cos(2*Math.PI*i/(N-1)); }
+  const x = new Float32Array(N); for (let i=0; i<N; i++) x[i] = buf[i]*NN.win[i];
+  const out = [];
+  for (let m=NN.lo; m<=NN.hi; m++) for (let h=1; h<=6; h++){
+    const c = 2*Math.cos(2*Math.PI*h*440*Math.pow(2,(m-69)/12)/sr); let a = 0, b = 0;
+    for (let i=0; i<N; i++){ const t = x[i] + c*a - b; b = a; a = t; }
+    out.push(Math.sqrt(Math.max(0, a*a + b*b - c*a*b)) / N);
+  }
+  return out;
+}
+// Nouvelle note d'une gamme enchaînée : celle dont les harmoniques ont le plus augmenté depuis l'attaque
+function attackedNote(pre, post, sr){
+  const A = harmAmps(pre, sr), B = harmAmps(post, sr); let best = 0, bm = 0; const sc = {};
+  for (let m=NN.lo, k=0; m<=NN.hi; m++){
+    let v = 0; for (let h=1; h<=6; h++, k++) v += Math.sqrt(Math.max(0, B[k] - A[k])) * (h===1 ? 1.2 : 1);
+    sc[m] = v; if (v > best){ best = v; bm = m; }
+  }
+  // une corde grave peut ressembler à son octave (ou à une harmonique) : on garde la plus grave si ses harmoniques sont bien là
+  for (const d of [28, 24, 19, 12]) if (sc[bm-d] > 0.72*best) return bm - d;
+  return bm;
+}
 const MIC = {
-  on:false, ctx:null, stream:null, timer:0, tok:0, hold:true, floor:0.001, hist:[], fresh:false, onsetT:0, last:-1, cnt:0, onNote:null, lock:null,
+  on:false, seq:false, prev:[], ctx:null, stream:null, timer:0, tok:0, hold:true, floor:0.001, hist:[], fresh:false, onsetT:0, last:-1, cnt:0, onNote:null, lock:null,
   async start(){
     const tok = ++this.tok;
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw new Error('nomic');
@@ -1495,7 +1531,7 @@ const MIC = {
     if (this.lock) this.lock.release().catch(() => {});
     this.stream = this.ctx = this.src = this.lock = null;
   },
-  reset(){ this.hist = []; this.onsetT = -1e4; this.fresh = false; this.cnt = 0; this.last = -1; },
+  reset(){ this.hist = []; this.prev = []; this.onsetT = -1e4; this.fresh = false; this.cnt = 0; this.last = -1; },
   // Une note n'est jugée qu'après une nouvelle attaque : la corde précédente qui résonne encore est ignorée
   process(buf, sr, t){
     let e = 0; for (let i=buf.length-2048; i<buf.length; i++) e += buf[i]*buf[i];
@@ -1505,6 +1541,7 @@ const MIC = {
     const f = loud ? yinPitch(buf, sr) : 0, n = f ? 69 + 12*Math.log2(f/440) : 0, m = Math.round(n);
     micMeter(rms, f ? m : null, n - m);
     if (this.hold) return;
+    if (this.seq){ this.processSeq(buf, sr, t, loud); return; }
     const h = this.hist; h.push({t, rms}); while (h[0].t < t - 300) h.shift();
     if (loud && h.length > 2 && rms > 1.6*Math.min(...h.map(x => x.rms)) && t - this.onsetT > 350){ this.fresh = true; this.onsetT = t; this.cnt = 0; this.last = -1; }
     if (!this.fresh || t - this.onsetT < 80) return;
@@ -1512,6 +1549,17 @@ const MIC = {
     if (!f || m < 39 || m > 81){ this.cnt = 0; return; }
     if (m === this.last) this.cnt++; else { this.last = m; this.cnt = 1; }
     if (this.cnt >= 4){ this.fresh = false; this.cnt = 0; if (this.onNote) this.onNote(m); }
+  },
+  // Gamme enchaînée : l'attaque se repère aux aigus du coup de médiator, puis on compare avant / après
+  processSeq(buf, sr, t, loud){
+    let e = 0; for (let i=buf.length-1024; i<buf.length; i++){ const x = buf[i] - buf[i-1]; e += x*x; }
+    const hf = Math.sqrt(e/1024), h = this.hist, P = this.prev;
+    h.push({t, hf}); while (h[0].t < t - 170) h.shift();
+    P.push(buf.slice()); if (P.length > 4) P.shift();
+    if (!this.fresh && loud && h.length > 2 && P.length > 2 && t - this.onsetT > 200 && hf > 1.4*Math.min(...h.map(x => x.hf))){
+      this.fresh = true; this.onsetT = t; this.pre = P[P.length-3];
+    }
+    if (this.fresh && t - this.onsetT >= 90){ this.fresh = false; this.hist = []; const m = attackedNote(this.pre, buf, sr); if (this.onNote) this.onNote(m); }
   },
 };
 let sayTok = 0, sayUtt = null;
@@ -1528,19 +1576,21 @@ function say(text){
   speechSynthesis.speak(u);
   setTimeout(done, 1800 + text.length*110);   // certains téléphones ne signalent pas la fin
 }
-const spoken = pc => { const en = spellArr()[pc]; return (S.notation==='en' ? en[0] : FR[en[0]]) + (en[1]==='♯' ? ' dièse' : en[1]==='♭' ? ' bémol' : ''); };
+const spokenEn = en => (S.notation==='en' ? en[0] : FR[en[0]]) + (en[1]==='♯' ? ' dièse' : en[1]==='♭' ? ' bémol' : '');
+const spoken = pc => spokenEn(spellArr()[pc]);
 const spokenStr = s => 'corde de ' + ['Mi grave','La','Ré','Sol','Si','Mi aigu'][s];
 function micMeter(rms, m, dev){
-  const b = $('#micLvl'); if (!b) return;
+  const b = $('.screen.on #micLvl'); if (!b) return;
   b.style.width = Math.max(0, Math.min(100, 100 + 20*Math.log10(rms + 1e-6)*1.7)) + '%';
   const c = Math.round(dev*100);
-  $('#micHeard').textContent = m === null || MIC.hold ? '–' : noteShort(((m%12)+12)%12) + (Math.abs(c) > 15 ? (c > 0 ? ' (un peu haut)' : ' (un peu bas)') : '');
+  $('.screen.on #micHeard').textContent = m === null || MIC.hold ? '–' : noteShort(((m%12)+12)%12) + (Math.abs(c) > 15 ? (c > 0 ? ' (un peu haut)' : ' (un peu bas)') : '');
 }
-function micStatus(){ const el = $('#micSt'); if (el) el.textContent = MIC.hold ? '🔊 La voix parle…' : '👂 Je t\'écoute, joue la note'; }
+function micStatus(){ const el = $('.screen.on #micSt'); if (el) el.textContent = MIC.hold ? '🔊 La voix parle…' : '👂 Je t\'écoute, joue la note'; }
 function micOff(){
   if (!MIC.on && !MIC.tok) return;
   const was = MIC.on; sayTok++; MIC.stop(); if ('speechSynthesis' in window) speechSynthesis.cancel();
   if (was && S.scr==='notes' && S.ntMode==='mic') newNote();
+  if (was && S.scr==='scales' && S.scMode==='mic') newScale();
 }
 document.addEventListener('visibilitychange', () => { if (document.hidden) micOff(); });
 
@@ -1548,9 +1598,11 @@ const micCur = q => q.mode==='micall' ? q.targets[q.idx] : q.p;
 const micFrets = p => [...Array(S.ntMax+1).keys()].filter(f => (TUNING[p.s]+f)%12 === p.pc);
 function micAsk(){
   const q = ntQ; if (!q || !MIC.on) return;
+  MIC.seq = false;
   say(q.mode==='micall' ? spoken(q.p.pc) + ', sur toutes les cordes.' : spoken(q.p.pc) + ', ' + spokenStr(q.p.s) + '.');
 }
 MIC.onNote = m => {
+  if (S.scr==='scales'){ scHear(m); return; }
   const q = ntQ; if (!q || !q.mode.startsWith('mic') || q.pass) return;
   const p = micCur(q), good = micFrets(p).map(f => TUNING[p.s]+f), pc = m%12;
   if (good.includes(m)){
@@ -1564,7 +1616,7 @@ MIC.onNote = m => {
       if (!q.missed){ q.ok = true; record(posKey(p), true); ntRun++; }
     }
     q.pass = true; q.msg = null; MIC.hold = true; renderNoteHead(); renderNote();
-    setTimeout(() => { if (ntQ===q && MIC.on) newNote(); }, 1100);
+    setTimeout(() => { if (ntQ===q && MIC.on && S.scr==='notes') newNote(); }, 1100);
     return;
   }
   if (pc === p.pc){   // bonne note, autre octave : pas une faute, mais pas la bonne corde
@@ -1601,15 +1653,18 @@ function renderMic(q){
   h += neck({dots, hiString: q.pass ? undefined : p.s}) + '</div>';
   return h + `<div class="btnbar stick"><button class="btn ghost" data-act="micoff">⏹ Arrêter</button>${q.missed ? '<button class="btn primary" data-act="skip">Passer ➜</button>' : '<button class="btn ghost" data-act="show">Je ne sais pas</button>'}</div>`;
 }
-async function micClick(act){
+async function micBegin(q, still, go, fail){
+  try { if (await MIC.start()){ if (still()) go(); else MIC.stop(); } }
+  catch(e){
+    q.err = e.name==='NotAllowedError' ? 'Le micro est refusé. Autorise-le dans les réglages du site (Chrome : cadenas ou ⋮ → Paramètres du site → Micro), puis réessaie.'
+      : e.name==='NotFoundError' ? 'Aucun micro trouvé sur cet appareil.' : 'Le micro n\'est pas accessible sur cet appareil.';
+    fail();
+  }
+}
+function micClick(act){
   const q = ntQ;
   if (act==='micon'){
-    try { if (await MIC.start() && S.scr==='notes' && S.ntMode==='mic') newNote(); else MIC.stop(); }
-    catch(e){
-      q.err = e.name==='NotAllowedError' ? 'Le micro est refusé. Autorise-le dans les réglages du site (Chrome : cadenas ou ⋮ → Paramètres du site → Micro), puis réessaie.'
-        : e.name==='NotFoundError' ? 'Aucun micro trouvé sur cet appareil.' : 'Le micro n\'est pas accessible sur cet appareil.';
-      if (ntQ===q) renderNote();
-    }
+    micBegin(q, () => S.scr==='notes' && S.ntMode==='mic', newNote, () => { if (ntQ===q) renderNote(); });
   }
   else if (act==='micoff') micOff();
   else if (q.pass) return;
@@ -1679,10 +1734,10 @@ const scSeqUnique = pos => { const out = []; [...pos].sort((a,b) => a.p-b.p || b
 
 let scQ = null, scRun = 0, scTimers = [], scPlayIdx = -1, scLast = null;
 function scStop(){ scTimers.forEach(clearTimeout); scTimers = []; scPlayIdx = -1; AU.stop(); }
-const SC_PRE = {fill:'sc:', deg:'sd:', ear:'si:'};
+const SC_PRE = {fill:'sc:', deg:'sd:', ear:'si:', mic:'sj:'};
 function scKeys(){
   const t = S.scType;
-  if (S.scMode==='deg') return scaleIvs(t).map(iv => 'sd:' + t + ':' + iv);
+  if (S.scMode==='deg' || (S.scMode==='mic' && S.scMic==='deg')) return scaleIvs(t).map(iv => 'sd:' + t + ':' + iv);
   return S.scBoxes.map(b => SC_PRE[S.scMode] + t + ':' + b);
 }
 function renderScaleHead(){
@@ -1702,12 +1757,12 @@ function renderScaleHead(){
   $('#scStats').classList.toggle('hidden', S.scMode==='see');
   $('#scStats').innerHTML = `<div class="stat"><b>${scRun}</b><span>justes d'affilée</span></div>
     <div class="stat"><b>${st.acc}</b><span>réussite</span></div>
-    <div class="stat"><b>${st.mast}/${keys.length}</b><span>${S.scMode==='deg' ? 'degrés' : 'positions'} maîtrisé${S.scMode==='deg'?'s':'es'}</span></div>
+    <div class="stat"><b>${st.mast}/${keys.length}</b><span>${keys[0].startsWith('sd:') ? 'degrés maîtrisés' : 'positions maîtrisées'}</span></div>
     <div class="stat"><b>${todayN()}</b><span>aujourd'hui</span></div>`;
 }
 function initScales(){ renderScaleHead(); if (!scQ || scQ.mode !== S.scMode || scQ.t !== S.scType) newScale(); else renderScale(); }
 const scRefresh = () => { saveS(); renderScaleHead(); newScale(); };
-$('#scMode').onclick = e => { const b = e.target.closest('button'); if (!b) return; S.scMode = b.dataset.v; scRun = 0; scRefresh(); };
+$('#scMode').onclick = e => { const b = e.target.closest('button'); if (!b) return; S.scMode = b.dataset.v; if (S.scMode!=='mic') micOff(); scRun = 0; scRefresh(); };
 $('#scType').onclick = e => { const b = e.target.closest('button'); if (!b) return; S.scType = b.dataset.v; scRefresh(); };
 $('#scKeys').onclick = e => { const b = e.target.closest('[data-key]'); if (!b) return; S.scKey = +b.dataset.key; scRefresh(); };
 $('#scBoxes').onclick = e => {
@@ -1749,6 +1804,7 @@ function newScale(){
   if (mode !== 'deg') scLast = SC_PRE[mode] + t + ':' + box;
   const pos = boxPos(t, key, box);
   scQ = {mode, t, key, box, pos, done:false, errors:0};
+  if (mode==='mic'){ scMicSetup(scQ); renderScale(); scMicAsk(); return; }
   if (mode==='fill'){
     scQ.found = new Set(); scQ.wrong = [];
     if (S.scRoots) pos.filter(p => p.iv===0).forEach(p => scQ.found.add(p.s + ':' + p.f));
@@ -1757,7 +1813,7 @@ function newScale(){
     scQ.target = pickW(pos, p => 'sd:' + t + ':' + p.iv, null);
   } else if (mode==='ear'){
     scQ.phrase = makePhrase(pos, S.scLen); scQ.idx = 0; scQ.hits = [];
-    setTimeout(() => scPlayPhrase(false), 300);
+    const q = scQ; setTimeout(() => { if (scQ===q) scPlayPhrase(false); }, 300);
   }
   renderScale();
 }
@@ -1787,9 +1843,121 @@ function scaleInfo(q){
   return h;
 }
 
+/* ---- Jouer la gamme sur sa vraie guitare (micro) ---- */
+const SC_AID = {all:'Toutes les notes', roots:'Toniques seules', none:'Rien'};
+function scMicSetup(q){   // prépare la question (micro allumé ou non)
+  const u = scSeqUnique(q.pos);
+  Object.assign(q, {sub:S.scMic, seq:[...u, ...u.slice(0,-1).reverse()], idx:0, heard:null, missed:false, pass:false, skips:0, t0:0, bad:new Set()});
+  if (q.sub==='deg') q.target = pickW(q.pos.filter(p => p.iv !== scLastIv || scaleIvs(q.t).length < 2), p => 'sd:' + q.t + ':' + p.iv, null);
+  if (q.sub==='deg') scLastIv = q.target.iv;
+}
+let scLastIv = -1;
+const scSpoken = q => S.scLab==='deg' ? DEG_FR[q.target.iv].split(' (')[0] : spokenEn((q.target.iv===6 ? N_FLAT : chordSpelling(q.key, q.t==='maj' ? 'maj' : 'min'))[(q.key + q.target.iv) % 12]);
+function scMicAsk(){
+  const q = scQ; if (!q || q.mode!=='mic' || !MIC.on) return;
+  MIC.seq = q.sub==='run';
+  if (q.sub==='deg') say(scSpoken(q)); else say('À toi. Monte, puis redescends.');
+}
+const scBestKey = q => q.t + ':' + q.box + ':' + S.scAid;
+function scHear(m){
+  const q = scQ; if (!q || q.mode!=='mic' || q.done || q.pass) return;
+  if (q.sub==='deg'){
+    const iv = ivOf(m, q.key), hit = q.pos.find(p => p.p===m && p.iv===q.target.iv), k = 'sd:' + q.t + ':' + q.target.iv;
+    if (hit){
+      if (!q.missed){ record(k, true); scRun++; renderScaleHead(); }
+      q.pass = true; q.heard = hit; MIC.hold = true; renderScale();
+      setTimeout(() => { if (scQ===q && MIC.on && S.scr==='scales') newScale(); }, 1100);
+    } else if (iv===q.target.iv){ q.msg = 'Bonne note, mais en dehors de la position. Cherche-la dans les cases affichées.'; renderScale(); }
+    else scMicMiss(m);
+    return;
+  }
+  // l'octave exacte n'est pas exigée : dans une gamme jouée note à note, elle ne peut guère être fausse
+  const is = p => p && (m - p.p) % 12 === 0;
+  if (q.idx && is(q.seq[q.idx+1]) && !is(q.seq[q.idx]) && !is(q.seq[q.idx-1]) && !q.bad.has(q.idx)){ q.skips++; q.idx++; }
+  const want = q.seq[q.idx];
+  if (is(want)){
+    if (!q.idx) q.t0 = performance.now();
+    q.idx++; q.heard = null;
+    if (q.idx < q.seq.length){ renderScale(); return; }
+    q.secs = (performance.now() - q.t0) / 1000; q.npm = Math.round((q.seq.length - 1) * 60 / q.secs);
+    q.done = true; q.ok = q.errors <= 1 && q.skips <= 3; MIC.hold = true;
+    if (q.ok){ const b = ST.best || (ST.best = {}), kb = scBestKey(q); q.old = b[kb] || 0; if (q.npm > q.old) b[kb] = q.npm; }
+    scFinish(q.ok, 'sj:' + q.t + ':' + q.box);
+    return;
+  }
+  if (q.idx && is(q.seq[q.idx-1])) return;   // la note précédente rejouée : pas une faute
+  if (!q.idx){ q.heard = m; renderScale(); return; }   // pas encore commencé
+  q.heard = m;
+  if (!q.bad.has(q.idx)){ q.bad.add(q.idx); q.errors++; }
+  renderScale();
+}
+function scMicMiss(m){
+  const q = scQ, all = q.pos.filter(p => p.iv===q.target.iv);
+  if (!q.missed){ q.missed = true; q.errors++; record('sd:' + q.t + ':' + q.target.iv, false); scRun = 0; renderScaleHead(); }
+  const iv = m === undefined ? -1 : ivOf(m, q.key);
+  q.msg = (m === undefined ? '' : `✘ Tu as joué <b>${noteShort(m%12)}</b>${scaleIvs(q.t).includes(iv) ? ' (' + DEG_FR[iv] + ')' : ', qui n\'est pas dans la gamme'}. `)
+    + `La ${DEG_FR[q.target.iv]} est en orange${all.length > 1 ? ' (' + all.length + ' endroits)' : ''}. Joue-la pour continuer.`;
+  renderScale();
+  say(m === undefined ? 'Elle est en orange.' : 'Non. Regarde en orange.');
+}
+function renderScMic(q){
+  const title = `<div class="prompt" style="font-size:22px">${scaleTitle(q.t, q.key)}<small>Position ${q.box}</small></div>`;
+  const seg = (id, opts, val) => `<div class="seg small" data-scset="${id}">${Object.entries(opts).map(([k,l]) => `<button data-v="${k}" class="${val===k?'on':''}">${l}</button>`).join('')}</div>`;
+  const best = (ST.best || {})[scBestKey(q)];
+  if (!MIC.on) return `<div class="qcard"><div class="qlabel">🎤 Joue la gamme sur ta guitare</div>${title}
+    <label class="f">Exercice</label>${seg('scMic', {run:'Monter et descendre', deg:'Degré annoncé'}, S.scMic)}
+    <p class="small" style="margin:8px 0 0">${S.scMic==='run' ? 'Joue toute la position, de la note la plus grave à la plus aiguë, puis redescends. Le téléphone suit chaque note, compte les erreurs et mesure ta vitesse.'
+      : 'La voix annonce un degré (« tierce mineure », « quinte »…). Tu le joues n\'importe où dans la position. C\'est ce qui permet de choisir ses notes dans un solo.'}</p>
+    <label class="f">Aide affichée sur le manche</label>${seg('scAid', SC_AID, S.scAid)}
+    ${S.scMic==='run' && best ? `<p class="small" style="margin:8px 0 0">🏆 Ton record ici : <b>${best}</b> notes / minute</p>` : ''}
+    ${q.err ? `<div class="fb ko">${q.err}</div>` : ''}</div>
+    <div class="btnbar stick"><button class="btn ghost" data-act="seq">▶ Écouter</button><button class="btn primary" data-act="micon">🎤 Démarrer</button></div>`;
+  const run = q.sub==='run', dots = [], cur = run ? q.seq[q.idx] : null, bad = run && q.bad.has(q.idx);
+  const passed = new Set(run ? q.seq.slice(0, q.idx).map(p => p.p) : []);
+  for (const p of q.pos){
+    const isCur = cur && p.p===cur.p, aid = q.done || S.scAid==='all' || (S.scAid==='roots' && p.iv===0);
+    let cls = '', t = scLabel(q, p);
+    if (run && !q.done && isCur && (bad || S.scAid==='all')) cls = bad ? 'miss' : 'play';
+    else if (!run && q.pass && q.heard.p===p.p) cls = 'ok';
+    else if (!run && q.missed && !q.pass && p.iv===q.target.iv) cls = 'miss';
+    else if (run && (q.done || passed.has(p.p)) && (aid || q.idx < 12)) cls = 'ok';
+    else if (aid){ cls = p.iv===0 ? 'root' : 'ghost'; if (!run && p.iv!==0) t = ''; }
+    else continue;
+    dots.push({s:p.s, f:p.f, t, cls});
+  }
+  const status = q.done ? '' : `<div class="row small muted" style="margin-top:6px"><div class="goalbar"><i id="micLvl" style="width:0"></i></div><span style="min-width:120px">entendu : <b id="micHeard">–</b></span></div>`;
+  let h = `<div class="qcard"><div class="row"><span class="qlabel grow" ${q.done ? '' : 'id="micSt"'}>${q.done ? 'Résultat' : ''}</span>${q.done ? '' : '<button class="speak" data-act="say" title="Répéter">🔊</button>'}</div>`;
+  if (run) h += title + `<div class="small muted">${Math.min(q.idx, q.seq.length)} / ${q.seq.length} notes · ${q.idx < (q.seq.length+1)/2 ? '⬆ monte' : '⬇ descends'}${q.errors ? ' · ' + q.errors + ' erreur' + (q.errors>1?'s':'') : ''}</div>`;
+  else h += `<div class="prompt">${S.scLab==='deg' ? DEG_FR[q.target.iv][0].toUpperCase() + DEG_FR[q.target.iv].slice(1) + ' <span class="muted">' + DEG[q.target.iv] + '</span>' : scaleNote(q.t, q.key, q.target.iv)}<small>${scaleTitle(q.t, q.key)} · position ${q.box}</small></div>`;
+  h += status;
+  if (q.done) h += `<div class="fb ${q.ok?'ok':'ko'}">${q.errors===0 && q.ok ? (q.skips ? '✔ Bravo, sans erreur !' : '✔ Parfait, sans erreur !') : q.errors===0 ? '✘ Trop de notes sautées ou pas entendues : joue plus lentement.' : q.ok ? '✔ Bien, une seule erreur.' : '✘ ' + q.errors + ' erreurs : recommence plus lentement.'}
+    Vitesse : <b>${q.npm}</b> notes / minute${q.ok && q.npm > q.old ? (q.old ? ` · 🏆 record battu (avant : ${q.old})` : ' · 🏆 premier record') : ''}.${q.skips ? `<div class="small" style="margin-top:4px">${q.skips} note${q.skips>1?'s':''} sautée${q.skips>1?'s':''} ou pas entendue${q.skips>1?'s':''} par le micro.</div>` : ''}
+    ${q.ok && q.errors===0 && S.scAid!=='none' ? `<div class="small" style="margin-top:4px">Prochaine étape : la même avec moins d'aide.</div>` : ''}</div>`;
+  else if (run && q.heard !== null) h += `<div class="fb ${bad ? 'ko' : 'info'}">${bad ? '✘ ' : ''}J'ai entendu <b>${noteShort(q.heard%12)}</b>. ${q.idx ? 'La note attendue est en orange.' : 'Commence par la note la plus grave de la position.'}</div>`;
+  else if (!run && q.pass) h += '<div class="fb ok">✔ Bravo !</div>';
+  else if (!run && q.msg) h += `<div class="fb ${q.missed?'ko':'info'}">${q.msg}</div>`;
+  h += scBoard(q.pos, dots, false) + '</div><div class="btnbar stick"><button class="btn ghost" data-act="micoff">⏹ Arrêter</button>';
+  if (q.done) h += (q.ok && q.errors===0 && S.scAid!=='none' ? '<button class="btn ghost" data-act="less">Moins d\'aide</button>' : '') + '<button class="btn primary" data-act="next">↺ Encore</button>';
+  else if (run) h += '<button class="btn ghost" data-act="next">↺ Recommencer</button>';
+  else h += q.missed ? '<button class="btn primary" data-act="next">Passer ➜</button>' : '<button class="btn ghost" data-act="show">Je ne sais pas</button>';
+  return h + '</div>';
+}
+function scMicClick(act){
+  const q = scQ;
+  if (act==='micon'){ scStop(); micBegin(q, () => S.scr==='scales' && S.scMode==='mic', newScale, () => { if (scQ===q) renderScale(); }); }
+  else if (act==='micoff') micOff();
+  else if (act==='seq') scPlaySeq(q.seq, 60/S.scTempo, false);
+  else if (q.pass) return;
+  else if (act==='next') newScale();
+  else if (act==='less'){ S.scAid = S.scAid==='all' ? 'roots' : 'none'; saveS(); newScale(); }
+  else if (act==='say') scMicAsk();
+  else if (act==='show') scMicMiss();
+}
+
 function renderScale(){
   const area = $('#scArea'), q = scQ;
   if (!q) return;
+  if (q.mode==='mic'){ $('#scStats').classList.toggle('hidden', MIC.on); area.innerHTML = renderScMic(q); if (!q.done) micStatus(); reveal('#scArea'); return; }
   let h = '<div class="qcard">';
   if (q.mode==='see'){
     h += `<div class="row"><span class="qlabel grow">${S.scWhole ? 'Manche entier' : 'Position' + (S.scBoxes.length>1?'s ':' ') + S.scBoxes.join(' + ')}</span>
@@ -1881,6 +2049,8 @@ function scaleTap(t){
 }
 $('#scArea').onclick = e => {
   if (!scQ) return;
+  const st = e.target.closest('[data-scset] button');
+  if (st){ S[st.closest('[data-scset]').dataset.scset] = st.dataset.v; saveS(); renderScaleHead(); scMicSetup(scQ); renderScale(); return; }
   const t = tapOf(e); if (t){ scaleTap(t); return; }
   const q = scQ;
   const d = e.target.closest('[data-deg]');
@@ -1891,6 +2061,7 @@ $('#scArea').onclick = e => {
   }
   const a = e.target.closest('[data-act]'); if (!a) return;
   const act = a.dataset.act;
+  if (q.mode==='mic'){ scMicClick(act); return; }
   if (act==='next') newScale();
   else if (act==='reroll') newScale();
   else if (act==='stop') scStop();
@@ -1975,7 +2146,7 @@ function renderProg(){
     + STAGES.map((st,i) => `<h3>${i+1}. ${st.name}</h3><div class="tiles">` + STAGE_V[i].map(v =>
       `<span class="tile"><i style="background:${tileColor('cr:'+v.skey)}"></i><i style="background:${tileColor('cp:'+v.skey)}"></i>${esc(vName(v))}${shapeShort(v)}</span>`).join('') + '</div>').join('');
   $('#pgScales').innerHTML = Object.keys(SCALES).map(t => `<h3>${SCALES[t].name[0].toUpperCase() + SCALES[t].name.slice(1)}</h3><div class="tiles">`
-    + [1,2,3,4,5].map(b => `<span class="tile"><i style="background:${tileColor('sc:'+t+':'+b)}"></i><i style="background:${tileColor('si:'+t+':'+b)}"></i>Position ${b}</span>`).join('')
+    + [1,2,3,4,5].map(b => `<span class="tile"><i style="background:${tileColor('sc:'+t+':'+b)}"></i><i style="background:${tileColor('si:'+t+':'+b)}"></i><i style="background:${tileColor('sj:'+t+':'+b)}"></i>Position ${b}</span>`).join('')
     + scaleIvs(t).map(iv => `<span class="tile"><i style="background:${tileColor('sd:'+t+':'+iv)}"></i>${DEG[iv]}</span>`).join('') + '</div>').join('');
   const dots = [];
   for (let s=0; s<6; s++) for (let f=0; f<=12; f++){
