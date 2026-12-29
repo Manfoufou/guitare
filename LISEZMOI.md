@@ -1,4 +1,4 @@
-# Guitare v1.2 : accords et notes du manche (PWA)
+# Guitare v1.3 : accords et notes du manche (PWA)
 
 Application pour mémoriser les **accords de guitare** et les **notes sur le manche**, dans le même esprit
 que l'application Vocabulaire. C'est une **application web installable (PWA)** : une fois installée sur Android,
@@ -51,6 +51,13 @@ elle a son icône, s'ouvre en plein écran et **fonctionne sans connexion Intern
   - **sur une corde** : trouve-la sur la corde indiquée (surlignée) ;
   - **toutes les positions** : trouve toutes les positions de cette note sur le manche (les erreurs sont comptées).
 - **🎧 Oreille** : une note est jouée sur une corde ; touche les cases pour comparer le son, puis valide (la bonne note à l'octave près est acceptée).
+- **🎤 Micro** (v1.3) : une voix annonce une note et une corde (« Do, corde de La »), tu la joues sur ta vraie guitare et le téléphone écoute.
+  - Juste : il passe tout seul à la suivante. Faux : il dit la note entendue, montre la bonne case, et attend que tu la joues.
+  - **Toutes les cordes** (dans les options) : la même note à jouer sur chaque corde, de la plus grave à la plus aiguë.
+  - Le micro reconnaît la hauteur exacte, mais pas la corde. Entre les cases 0 et 3, chaque son n'existe qu'à un seul endroit ;
+    plus haut, l'appli ne peut pas savoir si le même son a été joué sur une autre corde.
+  - Conseils : guitare accordée, une corde à la fois, téléphone tout près. Le micro demande une autorisation et une adresse https.
+    Le son est analysé sur l'appareil : rien n'est enregistré ni envoyé. La voix est celle du téléphone.
 - **Options** : cordes travaillées, cases (0–3, 0–5, 0–7, 0–12, 0–15), notes naturelles seulement.
   Conseil : commencer par les cases 0–5 en notes naturelles, puis élargir.
 

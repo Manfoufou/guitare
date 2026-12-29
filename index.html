@@ -222,6 +222,7 @@ details.opts[open] summary::before{content:'▾ '}
       <button data-v="name">🏷️ Nommer</button>
       <button data-v="find">👆 Trouver</button>
       <button data-v="ear">🎧 Oreille</button>
+      <button data-v="mic">🎤 Micro</button>
     </div>
     <details class="opts" id="ntOpts">
       <summary id="ntSummary"></summary>
@@ -238,6 +239,15 @@ details.opts[open] summary::before{content:'▾ '}
           <button data-v="one">Sur une corde</button>
           <button data-v="all">Toutes les positions</button>
         </div>
+      </div>
+      <div id="ntMicBox">
+        <label class="f">En mode « Micro »</label>
+        <div class="seg" id="ntMic">
+          <button data-v="one">Une corde annoncée</button>
+          <button data-v="all">Toutes les cordes</button>
+        </div>
+        <p class="small muted" style="margin:6px 0 0">Le micro reconnaît la hauteur exacte, pas la corde : un même son existe à plusieurs endroits.
+          L'appli annonce donc la corde. Entre les cases 0 et 3, chaque son n'existe qu'à un seul endroit : la vérification est sûre. Plus haut, elle te fait confiance si tu joues le même son sur une autre corde.</p>
       </div>
       <div class="row wrap" style="margin-top:10px">
         <button class="chip" id="ntNat">Notes naturelles seulement (sans ♯ / ♭)</button>
@@ -345,7 +355,7 @@ details.opts[open] summary::before{content:'▾ '}
     <h2>Zone dangereuse</h2>
     <button class="btn danger" id="btnReset" style="width:100%">Remettre toutes les statistiques à zéro</button>
   </div>
-  <p class="small muted center">Guitare · v1.2 · accordage standard (Mi La Ré Sol Si Mi) · données stockées uniquement sur cet appareil</p>
+  <p class="small muted center">Guitare · v1.3 · accordage standard (Mi La Ré Sol Si Mi) · données stockées uniquement sur cet appareil</p>
 </section>
 </main>
 
@@ -502,7 +512,7 @@ function chordSpelling(pc,type){
 const LS_S = 'guitare.cfg.v1', LS_ST = 'guitare.stats.v1';
 const DEF = { notation:'both', acc:'#', orient:'auto', lefty:false, sound:true, autoPlay:true, tapSound:true, volume:0.8, goal:30,
   timbre:'steel', scr:'chords', chMode:'guess', chNotes:'spell', chPath:'prog', lvl:{guess:1, place:1}, cats:['open'], ear:false, labels:false,
-  ntMode:'name', ntStrings:[0,1,2,3,4,5], ntMax:5, ntNat:true, ntFind:'one', dcMode:'chords', dcRoot:0, dcHi:'all',
+  ntMode:'name', ntStrings:[0,1,2,3,4,5], ntMax:5, ntNat:true, ntFind:'one', ntMic:'one', dcMode:'chords', dcRoot:0, dcHi:'all',
   scMode:'see', scType:'min', scKey:9, scBoxes:[1], scWhole:false, scLab:'deg', scRoots:true, scLen:3, scTempo:80 };
 let S = { ...DEF };
 try { S = { ...DEF, ...JSON.parse(localStorage.getItem(LS_S) || '{}') }; } catch(e){}
@@ -824,7 +834,7 @@ function show(scr){
   S.scr = scr; saveS();
   document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.scr === scr));
   document.querySelectorAll('.screen').forEach(s => s.classList.toggle('on', s.id === 'scr-' + scr));
-  AU.stop();
+  AU.stop(); if (scr!=='notes') micOff();
   if (scr==='chords') initChords();
   if (scr==='notes') initNotes();
   if (scr==='scales') initScales(); else if (typeof scStop === 'function') scStop();
@@ -1254,23 +1264,26 @@ function neck(o){
   return board({from:1, to:S.ntMax, open:true, numbers:true, gap: v?42:32, cell: v?36:52, openLen:30, maxw: v?330:960, ...o});
 }
 function renderNoteHead(){
-  setSeg($('#ntMode'), S.ntMode); setSeg($('#ntRange'), S.ntMax); setSeg($('#ntFind'), S.ntFind);
+  setSeg($('#ntMode'), S.ntMode); setSeg($('#ntRange'), S.ntMax); setSeg($('#ntFind'), S.ntFind); setSeg($('#ntMic'), S.ntMic);
+  $('#ntMicBox').classList.toggle('hidden', S.ntMode!=='mic');
   $('#ntFindBox').classList.toggle('hidden', S.ntMode!=='find');
   $('#ntStrings').innerHTML = [0,1,2,3,4,5].map(s =>
     `<button class="chip ${S.ntStrings.includes(s)?'on':''}" data-str="${s}">${6-s} · ${(S.notation==='en'?STR_SHORT_EN:STR_SHORT_FR)[s]}</button>`).join('');
   $('#ntNat').classList.toggle('on', S.ntNat);
   const strs = S.ntStrings.length===6 ? 'toutes les cordes' : S.ntStrings.length ? 'cordes ' + [...S.ntStrings].sort((a,b)=>b-a).map(s => 6-s).join(', ') : 'aucune corde';
-  $('#ntSummary').textContent = `Options · ${strs} · cases 0 à ${S.ntMax}${S.ntNat ? ' · naturelles' : ''}${S.ntMode==='find' ? (S.ntFind==='one' ? ' · sur une corde' : ' · toutes les positions') : ''}`;
+  $('#ntSummary').textContent = `Options · ${strs} · cases 0 à ${S.ntMax}${S.ntNat ? ' · naturelles' : ''}${S.ntMode==='find' ? (S.ntFind==='one' ? ' · sur une corde' : ' · toutes les positions') : S.ntMode==='mic' ? (S.ntMic==='one' ? ' · une corde annoncée' : ' · toutes les cordes') : ''}`;
   const pos = ntPositions(), st = statsOf(pos.map(S.ntMode==='ear' ? earKey : posKey));
   $('#ntStats').innerHTML = `<div class="stat"><b>${ntRun}</b><span>justes d'affilée</span></div>
     <div class="stat"><b>${st.acc}</b><span>réussite</span></div>
     <div class="stat"><b>${st.mast}/${pos.length}</b><span>maîtrisées</span></div>
     <div class="stat"><b>${todayN()}</b><span>aujourd'hui</span></div>`;
 }
-function initNotes(){ renderNoteHead(); if (!ntQ || ntQ.mode !== S.ntMode + (S.ntMode==='find' ? S.ntFind : '')) newNote(); else renderNote(); }
-$('#ntMode').onclick = e => { const b = e.target.closest('button'); if (!b) return; S.ntMode = b.dataset.v; saveS(); ntRun = 0; renderNoteHead(); newNote(); };
+const ntModeId = () => S.ntMode + (S.ntMode==='find' ? S.ntFind : S.ntMode==='mic' ? S.ntMic : '');
+function initNotes(){ renderNoteHead(); if (!ntQ || ntQ.mode !== ntModeId()) newNote(); else renderNote(); }
+$('#ntMode').onclick = e => { const b = e.target.closest('button'); if (!b) return; S.ntMode = b.dataset.v; saveS(); if (S.ntMode!=='mic') micOff(); ntRun = 0; renderNoteHead(); newNote(); };
 $('#ntRange').onclick = e => { const b = e.target.closest('button'); if (!b) return; S.ntMax = +b.dataset.v; saveS(); renderNoteHead(); newNote(); };
 $('#ntFind').onclick = e => { const b = e.target.closest('button'); if (!b) return; S.ntFind = b.dataset.v; saveS(); renderNoteHead(); newNote(); };
+$('#ntMic').onclick = e => { const b = e.target.closest('button'); if (!b) return; S.ntMic = b.dataset.v; saveS(); renderNoteHead(); newNote(); };
 $('#ntNat').onclick = () => { S.ntNat = !S.ntNat; saveS(); renderNoteHead(); newNote(); };
 $('#ntStrings').onclick = e => {
   const b = e.target.closest('[data-str]'); if (!b) return;
@@ -1280,8 +1293,9 @@ $('#ntStrings').onclick = e => {
 
 function newNote(){
   AU.stop(); revealNew = true;
-  const pos = ntPositions(), mode = S.ntMode + (S.ntMode==='find' ? S.ntFind : '');
-  if (!pos.length){ ntQ = null; renderNote(); return; }
+  let pos = ntPositions(); const mode = ntModeId();
+  if (mode==='micone'){ const q = pos.filter(x => x.pc !== TUNING[x.s]%12); if (q.length) pos = q; }   // « Sol, corde de Sol » donnerait la réponse
+  if (!pos.length){ ntQ = null; sayTok++; MIC.hold = true; renderNote(); return; }
   const keyFn = S.ntMode==='ear' ? earKey : posKey;
   let p = pickW(pos, keyFn, ntLast);
   // évite de redemander la même note deux fois de suite
@@ -1291,6 +1305,11 @@ function newNote(){
   if (mode==='findall'){
     ntQ.targets = []; for (const s of S.ntStrings) for (let f=0; f<=S.ntMax; f++) if ((TUNING[s]+f)%12 === p.pc) ntQ.targets.push({s,f});
     ntQ.found = new Set(); ntQ.wrong = []; ntQ.errors = 0;
+  }
+  if (S.ntMode==='mic'){
+    Object.assign(ntQ, {errors:0, idx:0, got:[], missed:false});
+    if (mode==='micall') ntQ.targets = [...S.ntStrings].sort().map(s => pos.find(x => x.s===s && x.pc===p.pc)).filter(Boolean);
+    renderNote(); micAsk(); return;
   }
   if (S.ntMode==='ear') setTimeout(() => AU.note(p.s, p.f), 150);
   else if (S.ntMode==='name' && S.autoPlay) setTimeout(() => AU.note(p.s, p.f), 150);
@@ -1315,7 +1334,9 @@ function noteButtons(q){
 }
 function renderNote(){
   const area = $('#ntArea'), q = ntQ;
+  $('#ntStats').classList.toggle('hidden', MIC.on && S.ntMode==='mic');
   if (!q){ area.innerHTML = empty('Choisis au moins une corde dans les options ci-dessus.'); return; }
+  if (q.mode.startsWith('mic')){ area.innerHTML = renderMic(q); micStatus(); reveal('#ntArea'); return; }
   const p = q.p;
   let h = '<div class="qcard">';
   if (q.mode==='name'){
@@ -1404,6 +1425,7 @@ $('#ntArea').onclick = e => {
   const a = e.target.closest('[data-act]'); if (!a) return;
   e.preventDefault();
   const act = a.dataset.act;
+  if (q.mode.startsWith('mic')){ micClick(act); return; }
   if (act==='next') newNote();
   else if (act==='play') AU.note(p.s, p.f);
   else if (act==='open') AU.note(p.s, 0);
@@ -1419,6 +1441,187 @@ $('#ntArea').onclick = e => {
     countAnswer(false); finishNote(false);
   }
 };
+
+/* =========================================================
+   MICRO : voix qui annonce + écoute de la guitare
+   Le son est analysé sur l'appareil, rien n'est enregistré ni envoyé.
+   ========================================================= */
+// Hauteur d'un son (algorithme YIN) : renvoie la fréquence en Hz, ou 0 si le son n'est pas une note claire
+function yinPitch(buf, sr){
+  const W = 2048, tMin = Math.floor(sr/1100), tMax = Math.ceil(sr/70), o = buf.length - W - tMax - 1;
+  if (o < 0) return 0;
+  const d = new Float32Array(tMax+2);
+  let sum = 0; d[0] = 1;
+  for (let t=1; t<=tMax+1; t++){
+    let s = 0;
+    for (let i=o; i<o+W; i++){ const x = buf[i] - buf[i+t]; s += x*x; }
+    sum += s; d[t] = sum ? s*t/sum : 1;
+  }
+  for (let t=tMin; t<=tMax; t++){
+    if (d[t] >= 0.15) continue;
+    while (t < tMax && d[t+1] < d[t]) t++;
+    const a = d[t-1], b = d[t], c = d[t+1], den = a - 2*b + c;
+    return sr / (t + (den ? 0.5*(a-c)/den : 0));
+  }
+  return 0;
+}
+const MIC = {
+  on:false, ctx:null, stream:null, timer:0, tok:0, hold:true, floor:0.001, hist:[], fresh:false, onsetT:0, last:-1, cnt:0, onNote:null, lock:null,
+  async start(){
+    const tok = ++this.tok;
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw new Error('nomic');
+    const AC = window.AudioContext || window.webkitAudioContext, ctx = new AC();
+    let stream;
+    try {
+      // sans les filtres prévus pour la voix, qui déforment le son d'une guitare
+      stream = await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false, noiseSuppression:false, autoGainControl:false}});
+      await ctx.resume();
+    } catch(e){ if (stream) stream.getTracks().forEach(t => t.stop()); ctx.close(); throw e; }
+    if (tok !== this.tok){ stream.getTracks().forEach(t => t.stop()); ctx.close(); return false; }
+    const an = ctx.createAnalyser(); an.fftSize = 4096;
+    const src = ctx.createMediaStreamSource(stream); src.connect(an);
+    Object.assign(this, {on:true, ctx, stream, src, hold:true, floor:0.001});
+    this.reset();
+    const buf = new Float32Array(4096);
+    this.timer = setInterval(() => { an.getFloatTimeDomainData(buf); this.process(buf, ctx.sampleRate, performance.now()); }, 40);
+    stream.getAudioTracks()[0].onended = () => { if (this.stream === stream) micOff(); };
+    if (navigator.wakeLock) navigator.wakeLock.request('screen').then(l => { if (tok === this.tok) this.lock = l; else l.release(); }).catch(() => {});
+    return true;
+  },
+  stop(){
+    this.tok++; this.on = false; this.hold = true; clearInterval(this.timer);
+    if (this.stream) this.stream.getTracks().forEach(t => t.stop());
+    if (this.ctx) this.ctx.close();
+    if (this.lock) this.lock.release().catch(() => {});
+    this.stream = this.ctx = this.src = this.lock = null;
+  },
+  reset(){ this.hist = []; this.onsetT = -1e4; this.fresh = false; this.cnt = 0; this.last = -1; },
+  // Une note n'est jugée qu'après une nouvelle attaque : la corde précédente qui résonne encore est ignorée
+  process(buf, sr, t){
+    let e = 0; for (let i=buf.length-2048; i<buf.length; i++) e += buf[i]*buf[i];
+    const rms = Math.sqrt(e/2048);
+    this.floor = Math.min(0.02, Math.max(0.0005, Math.min(rms, this.floor*1.01)));
+    const thr = Math.max(0.0025, this.floor*3), loud = rms > thr;
+    const f = loud ? yinPitch(buf, sr) : 0, n = f ? 69 + 12*Math.log2(f/440) : 0, m = Math.round(n);
+    micMeter(rms, f ? m : null, n - m);
+    if (this.hold) return;
+    const h = this.hist; h.push({t, rms}); while (h[0].t < t - 300) h.shift();
+    if (loud && h.length > 2 && rms > 1.6*Math.min(...h.map(x => x.rms)) && t - this.onsetT > 350){ this.fresh = true; this.onsetT = t; this.cnt = 0; this.last = -1; }
+    if (!this.fresh || t - this.onsetT < 80) return;
+    if (t - this.onsetT > 2000){ this.fresh = false; return; }
+    if (!f || m < 39 || m > 81){ this.cnt = 0; return; }
+    if (m === this.last) this.cnt++; else { this.last = m; this.cnt = 1; }
+    if (this.cnt >= 4){ this.fresh = false; this.cnt = 0; if (this.onNote) this.onNote(m); }
+  },
+};
+let sayTok = 0, sayUtt = null;
+// Parle, micro en pause, puis se remet à écouter
+function say(text){
+  const tok = ++sayTok; MIC.hold = true; micStatus();
+  const done = () => { if (tok !== sayTok) return; sayTok++; setTimeout(() => { if (tok+1 === sayTok && MIC.on){ MIC.reset(); MIC.hold = false; micStatus(); } }, 250); };
+  if (!S.sound || !('speechSynthesis' in window)){ done(); return; }
+  speechSynthesis.cancel();
+  const u = sayUtt = new SpeechSynthesisUtterance(text);
+  u.lang = 'fr-FR'; u.rate = 0.95;
+  const v = speechSynthesis.getVoices().filter(x => /^fr/i.test(x.lang)); if (v.length) u.voice = v.find(x => x.localService) || v[0];
+  u.onend = u.onerror = done;
+  speechSynthesis.speak(u);
+  setTimeout(done, 1800 + text.length*110);   // certains téléphones ne signalent pas la fin
+}
+const spoken = pc => { const en = spellArr()[pc]; return (S.notation==='en' ? en[0] : FR[en[0]]) + (en[1]==='♯' ? ' dièse' : en[1]==='♭' ? ' bémol' : ''); };
+const spokenStr = s => 'corde de ' + ['Mi grave','La','Ré','Sol','Si','Mi aigu'][s];
+function micMeter(rms, m, dev){
+  const b = $('#micLvl'); if (!b) return;
+  b.style.width = Math.max(0, Math.min(100, 100 + 20*Math.log10(rms + 1e-6)*1.7)) + '%';
+  const c = Math.round(dev*100);
+  $('#micHeard').textContent = m === null || MIC.hold ? '–' : noteShort(((m%12)+12)%12) + (Math.abs(c) > 15 ? (c > 0 ? ' (un peu haut)' : ' (un peu bas)') : '');
+}
+function micStatus(){ const el = $('#micSt'); if (el) el.textContent = MIC.hold ? '🔊 La voix parle…' : '👂 Je t\'écoute, joue la note'; }
+function micOff(){
+  if (!MIC.on && !MIC.tok) return;
+  const was = MIC.on; sayTok++; MIC.stop(); if ('speechSynthesis' in window) speechSynthesis.cancel();
+  if (was && S.scr==='notes' && S.ntMode==='mic') newNote();
+}
+document.addEventListener('visibilitychange', () => { if (document.hidden) micOff(); });
+
+const micCur = q => q.mode==='micall' ? q.targets[q.idx] : q.p;
+const micFrets = p => [...Array(S.ntMax+1).keys()].filter(f => (TUNING[p.s]+f)%12 === p.pc);
+function micAsk(){
+  const q = ntQ; if (!q || !MIC.on) return;
+  say(q.mode==='micall' ? spoken(q.p.pc) + ', sur toutes les cordes.' : spoken(q.p.pc) + ', ' + spokenStr(q.p.s) + '.');
+}
+MIC.onNote = m => {
+  const q = ntQ; if (!q || !q.mode.startsWith('mic') || q.pass) return;
+  const p = micCur(q), good = micFrets(p).map(f => TUNING[p.s]+f), pc = m%12;
+  if (good.includes(m)){
+    if (q.mode==='micall'){
+      q.got.push({s:p.s, f:m - TUNING[p.s], ok:!q.missed}); recordItem(posKey(p), !q.missed); saveST();
+      q.missed = false; q.msg = null; q.idx++;
+      if (q.idx < q.targets.length){ renderNote(); return; }
+      q.ok = q.errors===0; countAnswer(q.ok); ntRun = q.ok ? ntRun+1 : 0;
+    } else {
+      q.playedF = m - TUNING[p.s];
+      if (!q.missed){ q.ok = true; record(posKey(p), true); ntRun++; }
+    }
+    q.pass = true; q.msg = null; MIC.hold = true; renderNoteHead(); renderNote();
+    setTimeout(() => { if (ntQ===q && MIC.on) newNote(); }, 1100);
+    return;
+  }
+  if (pc === p.pc){   // bonne note, autre octave : pas une faute, mais pas la bonne corde
+    q.msg = {cls:'info', t:`Bonne note, mais pas à la bonne hauteur : tu n'es pas sur la corde ${strName(p.s)}. Essaie encore.`};
+    renderNote(); say('Bonne note, mais pas la bonne corde.'); return;
+  }
+  micMiss(pc);
+};
+function micMiss(pc){
+  const q = ntQ, p = micCur(q), fr = micFrets(p);
+  if (!q.missed){
+    q.missed = true; q.errors++;
+    if (q.mode==='micone'){ record(posKey(p), false); ntRun = 0; renderNoteHead(); }
+  }
+  const where = fr.map(f => f===0 ? 'à vide' : 'case ' + f).join(' ou ');
+  q.msg = {cls:'ko', t:`${pc === undefined ? '' : '✘ J\'ai entendu <b>' + noteBoth(pc) + '</b>. '}<b>${noteBoth(p.pc)}</b> est ${where} sur la corde ${strName(p.s)}. Joue-la pour continuer.`};
+  renderNote();
+  say((pc === undefined ? '' : 'Non, c\'était ' + spoken(pc) + '. ') + spoken(p.pc) + ', ' + where + '.');
+}
+function renderMic(q){
+  if (!MIC.on) return `<div class="qcard"><div class="qlabel">🎤 La voix annonce, tu joues sur ta guitare</div>
+    <p class="small">1. Une voix dit une note et une corde, par exemple « Do, corde de La ».<br>2. Tu la joues sur ta vraie guitare.<br>3. Le téléphone écoute : si c'est juste, il passe à la suivante ; sinon, il te montre où elle est.</p>
+    <p class="small muted">Accorde ta guitare, joue une seule corde à la fois et pose le téléphone tout près. Le son est analysé sur ton téléphone : rien n'est enregistré ni envoyé.</p>
+    ${q.err ? `<div class="fb ko">${q.err}</div>` : ''}</div><button class="btn primary next" data-act="micon">🎤 Démarrer</button>`;
+  const p = micCur(q) || q.targets[q.targets.length-1], all = q.mode==='micall', dots = [];
+  if (all) q.got.forEach(g => dots.push({s:g.s, f:g.f, cls: g.ok?'ok':'miss', t:noteShort(q.p.pc)}));
+  else if (q.pass) dots.push({s:p.s, f:q.playedF, cls:'ok', t:noteShort(p.pc)});
+  if (q.missed && !q.pass) micFrets(p).forEach(f => dots.push({s:p.s, f, cls:'miss', t:noteShort(p.pc)}));
+  let h = `<div class="qcard"><div class="row"><span class="qlabel grow" id="micSt"></span><button class="speak" data-act="say" title="Répéter">🔊</button></div>
+    <div class="prompt">${noteBoth(q.p.pc)}<small>${q.pass && all ? 'toutes les cordes trouvées' : 'sur la corde ' + strName(p.s) + (all ? ' · ' + (q.idx+1) + ' / ' + q.targets.length : '')}</small></div>
+    <div class="row small muted" style="margin-top:6px"><div class="goalbar"><i id="micLvl" style="width:0"></i></div><span style="min-width:120px">entendu : <b id="micHeard">–</b></span></div>`;
+  if (q.pass) h += `<div class="fb ok">✔ ${q.missed || q.errors ? 'C\'est ça !' : 'Bravo !'}</div>`;
+  else if (q.msg) h += `<div class="fb ${q.msg.cls}">${q.msg.t}</div>`;
+  h += neck({dots, hiString: q.pass ? undefined : p.s}) + '</div>';
+  return h + `<div class="btnbar stick"><button class="btn ghost" data-act="micoff">⏹ Arrêter</button>${q.missed ? '<button class="btn primary" data-act="skip">Passer ➜</button>' : '<button class="btn ghost" data-act="show">Je ne sais pas</button>'}</div>`;
+}
+async function micClick(act){
+  const q = ntQ;
+  if (act==='micon'){
+    try { if (await MIC.start() && S.scr==='notes' && S.ntMode==='mic') newNote(); else MIC.stop(); }
+    catch(e){
+      q.err = e.name==='NotAllowedError' ? 'Le micro est refusé. Autorise-le dans les réglages du site (Chrome : cadenas ou ⋮ → Paramètres du site → Micro), puis réessaie.'
+        : e.name==='NotFoundError' ? 'Aucun micro trouvé sur cet appareil.' : 'Le micro n\'est pas accessible sur cet appareil.';
+      if (ntQ===q) renderNote();
+    }
+  }
+  else if (act==='micoff') micOff();
+  else if (q.pass) return;
+  else if (act==='say') micAsk();
+  else if (act==='show') micMiss();
+  else if (act==='skip'){
+    if (q.mode==='micall'){ recordItem(posKey(micCur(q)), false); q.idx++; q.missed = false; q.msg = null; saveST();
+      if (q.idx < q.targets.length){ MIC.reset(); renderNote(); return; }
+      countAnswer(false); ntRun = 0; renderNoteHead(); }
+    newNote();
+  }
+}
 
 /* =========================================================
    GAMMES PENTATONIQUES (et blues)
