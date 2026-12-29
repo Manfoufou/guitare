@@ -133,6 +133,10 @@ nav button.on{color:var(--accent);font-weight:650}
 .tab{font-family:ui-monospace,Consolas,monospace;letter-spacing:3px;font-size:17px;color:var(--ink);margin-left:6px}
 .diaggrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
 .dcard{background:var(--card);border-radius:14px;box-shadow:var(--shadow);padding:10px 8px;text-align:center;cursor:pointer;border:1px solid transparent}
+.kngrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:8px}
+.kngrid .dcard{padding:8px 4px}
+.sqs{display:flex;justify-content:center;gap:4px;margin:3px 0}
+.sq{width:10px;height:10px;border-radius:3px}
 .dcard:active{border-color:var(--l1)}
 .dcard b{font-size:19px}
 .dcard .small{line-height:1.3}
@@ -190,8 +194,10 @@ details.opts[open] summary::before{content:'▾ '}
     </div>
     <div class="seg small" id="chPath" style="margin-top:8px">
       <button data-v="prog">📈 Parcours</button>
+      <button data-v="known">✅ Mes accords</button>
       <button data-v="free">🎛️ Libre</button>
     </div>
+    <div id="chKnown" class="hidden" style="margin-top:10px"></div>
     <div id="chLevel" style="margin-top:10px"></div>
     <details class="opts" id="chOpts">
       <summary id="chSummary"></summary>
@@ -320,6 +326,7 @@ details.opts[open] summary::before{content:'▾ '}
       <span><i style="background:var(--warn)"></i>en cours</span><span><i style="background:var(--ko)"></i>dernière réponse fausse</span>
       <span><i style="background:var(--line)"></i>jamais vu</span></div>
     <div class="small muted" style="margin-bottom:8px">Premier carré : 🔎 reconnaître · second carré : ✋ placer</div>
+    <button class="btn ghost" id="pgKnown" style="width:100%;margin-bottom:8px"></button>
     <div id="pgChords"></div>
   </div>
   <div class="card">
@@ -360,7 +367,7 @@ details.opts[open] summary::before{content:'▾ '}
     <h2>Zone dangereuse</h2>
     <button class="btn danger" id="btnReset" style="width:100%">Remettre toutes les statistiques à zéro</button>
   </div>
-  <p class="small muted center">Guitare · v1.4 · accordage standard (Mi La Ré Sol Si Mi) · données stockées uniquement sur cet appareil</p>
+  <p class="small muted center">Guitare · v1.5 · accordage standard (Mi La Ré Sol Si Mi) · données stockées uniquement sur cet appareil</p>
 </section>
 </main>
 
@@ -516,7 +523,7 @@ function chordSpelling(pc,type){
    ========================================================= */
 const LS_S = 'guitare.cfg.v1', LS_ST = 'guitare.stats.v1';
 const DEF = { notation:'both', acc:'#', orient:'auto', neckSize:'fit', lefty:false, sound:true, autoPlay:true, tapSound:true, volume:0.8, goal:30,
-  timbre:'steel', scr:'chords', chMode:'guess', chNotes:'spell', chPath:'prog', lvl:{guess:1, place:1}, cats:['open'], ear:false, labels:false,
+  timbre:'steel', scr:'chords', chMode:'guess', chNotes:'spell', chPath:'prog', chKnView:'list', chKnF:'all', lvl:{guess:1, place:1}, cats:['open'], ear:false, labels:false,
   ntMode:'name', ntStrings:[0,1,2,3,4,5], ntMax:5, ntNat:true, ntFind:'one', ntMic:'one', dcMode:'chords', dcRoot:0, dcHi:'all',
   scMode:'see', scType:'min', scKey:9, scBoxes:[1], scWhole:false, scLab:'deg', scRoots:true, scMic:'run', scAid:'all', scLen:3, scTempo:80 };
 let S = { ...DEF };
@@ -537,7 +544,8 @@ const pad = n => String(n).padStart(2,'0');
 const iso = (d=new Date()) => d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 function recordItem(key, ok){
   const r = ST.items[key] || (ST.items[key] = {n:0, ok:0, st:0, last:''});
-  r.n++; if (ok){ r.ok++; r.st++; } else r.st = 0; r.last = iso(); r.lastOk = ok;
+  if (r.st >= 3) r.m = 1;   // déjà maîtrisé une fois : reste « connu » même après une erreur
+  r.n++; if (ok){ r.ok++; r.st++; } else r.st = 0; if (r.st >= 3) r.m = 1; r.last = iso(); r.lastOk = ok;
 }
 function countAnswer(ok){
   const d = ST.days[iso()] || (ST.days[iso()] = {n:0, ok:0});
@@ -879,7 +887,20 @@ function keyOf(v){ return chPrefix() + (S.chMode==='notes' && S.chNotes!=='role'
 const lvlKey = () => S.chMode==='notes' ? 'n_' + S.chNotes : S.chMode;
 function curLevel(){ return Math.min(STAGES.length, Math.max(1, (S.lvl || {})[lvlKey()] || 1)); }
 function setLevel(n){ S.lvl = { ...(S.lvl || {}), [lvlKey()]: Math.min(STAGES.length, Math.max(1, n)) }; saveS(); }
+// Accords connus : niveaux du parcours déjà passés (reconnaître ou placer), ou accord maîtrisé au moins une fois
+const isList = () => S.chPath==='known' && S.chKnView==='list';
+const chRecs = v => [ST.items['cr:' + v.skey], ST.items['cp:' + v.skey]].filter(Boolean);
+const toReview = v => chRecs(v).some(r => !r.lastOk);
+function knownVoicings(){
+  const lv = S.lvl || {}, passed = new Set(STAGE_V.slice(0, Math.max(lv.guess||1, lv.place||1) - 1).flat().map(v => v.skey)), seen = new Set();
+  return [...STAGE_V.flat(), ...VOICINGS].filter(v => {
+    if (seen.has(v.skey) || !(passed.has(v.skey) || chRecs(v).some(r => r.m || r.st >= 3))) return false;
+    seen.add(v.skey); return true;
+  });
+}
+const countNames = l => new Set(l.map(v => v.key)).size;
 function poolVoicings(){
+  if (S.chPath==='known'){ const k = knownVoicings(); return S.chKnF==='bad' ? k.filter(toReview) : k; }
   if (isProg()) return STAGE_V.slice(0, curLevel()).flat();
   return VOICINGS.filter(v => S.cats.includes(v.cat));
 }
@@ -906,9 +927,18 @@ const stageNames = i => STAGE_V[i].length > 8
   : STAGE_V[i].map(v => esc(vName(v)) + (v.shape==='o' ? '' : '<sup>' + (v.shape==='E' ? 6 : 5) + '</sup>')).join(' ');
 
 function renderChordHead(){
-  setSeg($('#chMode'), S.chMode); setSeg($('#chPath'), S.chPath);
+  setSeg($('#chMode'), isList() ? '' : S.chMode); setSeg($('#chPath'), S.chPath);
+  const kn = S.chPath==='known';
+  $('#chKnown').classList.toggle('hidden', !kn);
+  ['#chOpts', '#chStats'].forEach(x => $(x).classList.toggle('hidden', isList()));
+  if (kn){
+    const all = knownVoicings(), nb = countNames(all), bad = all.filter(toReview).length;
+    $('#chKnown').innerHTML = `<div class="small" style="margin-bottom:8px"><b>${nb} accord${nb>1?'s':''} connu${nb>1?'s':''}</b>${all.length > nb ? ' · ' + all.length + ' positions' : ''}</div>
+      <div class="seg small" data-kn="chKnView"><button data-v="list" class="${S.chKnView==='list'?'on':''}">📋 Liste</button><button data-v="rev" class="${S.chKnView==='rev'?'on':''}">🔁 Réviser</button></div>
+      <div class="row wrap" style="margin-top:8px" data-kn="chKnF"><button class="chip ${S.chKnF==='all'?'on':''}" data-v="all">Tous ${all.length}</button><button class="chip ${S.chKnF==='bad'?'on':''}" data-v="bad">À revoir ${bad}</button></div>`;
+  }
   const prog = isProg(), pre = chPrefix(), pool = poolVoicings();
-  $('#chCatsBox').classList.toggle('hidden', prog);
+  $('#chCatsBox').classList.toggle('hidden', S.chPath!=='free');
   $('#chStagesBox').classList.toggle('hidden', !prog);
   $('#chCats').innerHTML = CATS.map(c => {
     const nb = new Set(VOICINGS.filter(v => v.cat===c.id).map(v => v.key)).size;
@@ -917,7 +947,7 @@ function renderChordHead(){
   $('#chEar').classList.toggle('on', S.ear); $('#chEar').classList.toggle('hidden', S.chMode!=='guess');
   $('#chLabels').classList.toggle('on', S.labels); $('#chLabels').classList.toggle('hidden', S.chMode!=='place');
   const lv = curLevel(), modeName = S.chMode==='guess' ? 'Reconnaître' : S.chMode==='place' ? 'Placer' : {spell:'Quelles notes ?', name:'Quel accord ?', role:'Rôle des notes'}[S.chNotes];
-  setSeg($('#chNotes'), S.chNotes); $('#chNotes').classList.toggle('hidden', S.chMode!=='notes');
+  setSeg($('#chNotes'), S.chNotes); $('#chNotes').classList.toggle('hidden', S.chMode!=='notes' || isList());
   if (prog){
     const i = lv-1, done = stageDone(i), need = stageNeed(i), n = STAGE_V[i].length, last = lv >= STAGES.length;
     $('#chLevel').innerHTML = `<div class="small"><b>Niveau ${lv} / ${STAGES.length} · ${STAGES[i].name}</b></div>
@@ -929,14 +959,15 @@ function renderChordHead(){
   }
   $('#chLevel').classList.toggle('hidden', !prog);
   $('#chSummary').textContent = 'Options · ' + (prog ? 'parcours, niveau ' + lv + ' (' + modeName + ')'
-    : (S.cats.map(c => CATS.find(x => x.id===c).name).join(', ') || 'aucune catégorie')) + (S.chMode==='guess' && S.ear ? ' · à l\'oreille' : '');
+    : kn ? 'mes accords (' + modeName + ')' : (S.cats.map(c => CATS.find(x => x.id===c).name).join(', ') || 'aucune catégorie')) + (S.chMode==='guess' && S.ear ? ' · à l\'oreille' : '');
   const keys = [...new Set(pool.map(keyOf))], st = statsOf(keys);
   $('#chStats').innerHTML = `<span>🔁 <b>${chRun}</b> d'affilée</span><span>✔ <b>${st.acc}</b></span><span><b>${st.mast}/${keys.length}</b> maîtrisés</span><span><b>${todayN()}</b> aujourd'hui</span>`;
 }
 function initChords(){ renderChordHead(); if (!chQ || chQ.mode !== S.chMode || (chQ.mode==='notes' && chQ.sub !== S.chNotes)) newChord(); else renderChord(); }
 $('#chNotes').onclick = e => { const b = e.target.closest('button'); if (!b) return; S.chNotes = b.dataset.v; saveS(); chRun = 0; renderChordHead(); newChord(); };
-$('#chMode').onclick = e => { const b = e.target.closest('button'); if (!b) return; S.chMode = b.dataset.v; saveS(); chRun = 0; renderChordHead(); newChord(); };
+$('#chMode').onclick = e => { const b = e.target.closest('button'); if (!b) return; S.chMode = b.dataset.v; if (S.chPath==='known') S.chKnView = 'rev'; saveS(); chRun = 0; renderChordHead(); newChord(); };
 $('#chPath').onclick = e => { const b = e.target.closest('button'); if (!b) return; S.chPath = b.dataset.v; saveS(); renderChordHead(); newChord(); };
+$('#chKnown').onclick = e => { const b = e.target.closest('[data-kn] button'); if (!b) return; S[b.closest('[data-kn]').dataset.kn] = b.dataset.v; saveS(); renderChordHead(); newChord(); };
 $('#chCats').onclick = e => {
   const b = e.target.closest('[data-cat]'); if (!b) return;
   const c = b.dataset.cat; S.cats = S.cats.includes(c) ? S.cats.filter(x => x!==c) : [...S.cats, c]; saveS();
@@ -949,7 +980,7 @@ $('#chLabels').onclick = () => { S.labels = !S.labels; saveS(); renderChordHead(
 
 function newChord(){
   AU.stop(); revealNew = true;
-  const pool = poolVoicings();
+  const pool = isList() ? [] : poolVoicings();
   if (!pool.length){ chQ = null; renderChord(); return; }
   const pre = chPrefix();
   // en parcours, les accords du niveau en cours sortent deux fois plus souvent
@@ -978,7 +1009,7 @@ function distractors(pc, type, n=3){
   const mk = (p,t) => ({pc:p, type:t, w: Math.pow(1 + (p===pc?3:0) + (t===type?2:0) + chordPcs(p,t).filter(x => target.has(x)).length, 2)});
   const has = (l,p,t) => l.some(c => c.pc===p && c.type===t);
   const near = [], far = [];
-  if (isProg()) [...poolVoicings(), ...(STAGE_V[curLevel()] || [])].forEach(v => { if (!(v.pc===pc && v.type===type) && !has(near, v.pc, v.type)) near.push(mk(v.pc, v.type)); });
+  if (S.chPath!=='free') (isProg() ? [...poolVoicings(), ...(STAGE_V[curLevel()] || [])] : knownVoicings()).forEach(v => { if (!(v.pc===pc && v.type===type) && !has(near, v.pc, v.type)) near.push(mk(v.pc, v.type)); });
   const types = [...new Set([type, ...poolVoicings().map(v => v.type), 'maj', 'min', '7'])];
   for (let p=0; p<12; p++) for (const t of types) if (!(p===pc && t===type) && !has(near,p,t) && !has(far,p,t)) far.push(mk(p,t));
   const take = (list, k) => {
@@ -994,8 +1025,20 @@ function distractors(pc, type, n=3){
   return out.concat(take(far, n - out.length));
 }
 
+function renderKnown(){
+  const l = poolVoicings();
+  if (!l.length) return empty(S.chKnF==='bad' ? 'Rien à revoir : tes dernières réponses sont justes sur tous tes accords connus. 🎉'
+    : 'Pas encore d\'accord connu. Un accord arrive ici après 3 bonnes réponses d\'affilée (Reconnaître ou Placer), ou quand tu passes son niveau dans le Parcours.');
+  const sq = (k, v) => `<i class="sq" style="background:${tileColor(k + v.skey)}"></i>`;
+  return `<p class="small muted" style="margin:0 0 4px">Touche un accord pour l'écouter. Carrés : 🔎 reconnaître, puis ✋ placer (vert = maîtrisé, orange = en cours, rouge = dernière réponse fausse, gris = jamais fait).</p>`
+    + TYPE_ORDER.map(t => { const g = l.filter(v => v.type===t); if (!g.length) return '';
+      return `<h3>${esc(KN_TITLE[t])} <span class="small muted">${g.length}</span></h3><div class="kngrid">` + g.map(v =>
+        `<div class="dcard" data-v="${esc(v.id)}"><b>${esc(vName(v))}</b>${shapeShort(v)}<div class="sqs">${sq('cr:', v)}${sq('cp:', v)}</div>${chordDiagram(v, {size:'s'})}</div>`).join('') + '</div>'; }).join('');
+}
+const KN_TITLE = {maj:'Majeurs', min:'Mineurs', '7':'Septièmes (7)', m7:'Mineurs 7 (m7)', maj7:'Majeurs 7 (maj7)', '5':'Power chords (5)', sus2:'Sus2', sus4:'Sus4', add9:'Add9', '6':'Sixtes (6)', '9':'Neuvièmes (9)', m7b5:'m7♭5', dim7:'Diminués 7 (dim7)', aug:'Augmentés (aug)'};
 function renderChord(){
   const area = $('#chArea');
+  if (!chQ && S.chPath==='known'){ area.innerHTML = renderKnown(); return; }
   if (!chQ){ area.innerHTML = empty('Choisis au moins une catégorie d\'accords dans les options ci-dessus.'); return; }
   if (chQ.mode === 'guess') renderGuess(); else if (chQ.mode === 'notes') renderNotesQ(); else renderPlace();
 }
@@ -1233,7 +1276,7 @@ function placeCheck(){
 }
 
 $('#chArea').onclick = e => {
-  if (!chQ) return;
+  if (!chQ){ const c = e.target.closest('[data-v]'), v = c && VOICINGS.find(x => x.id===c.dataset.v); if (v) AU.chord(v.frets); return; }
   const t = tapOf(e); if (t){ placeTap(t); return; }
   const ch = e.target.closest('[data-i]'); if (ch && chQ.mode==='guess'){ answerGuess(+ch.dataset.i); return; }
   if (chQ.mode==='notes' && notesClick(e)) return;
@@ -2145,6 +2188,7 @@ function renderProg(){
   $('#pgChords').innerHTML = `<div class="small" style="margin-bottom:4px">Parcours : niveau <b>${lv.guess||1}</b> en 🔎 reconnaître, <b>${lv.place||1}</b> en ✋ placer (sur ${STAGES.length}).</div>`
     + STAGES.map((st,i) => `<h3>${i+1}. ${st.name}</h3><div class="tiles">` + STAGE_V[i].map(v =>
       `<span class="tile"><i style="background:${tileColor('cr:'+v.skey)}"></i><i style="background:${tileColor('cp:'+v.skey)}"></i>${esc(vName(v))}${shapeShort(v)}</span>`).join('') + '</div>').join('');
+  $('#pgKnown').textContent = '📋 Voir mes accords connus (' + countNames(knownVoicings()) + ')';
   $('#pgScales').innerHTML = Object.keys(SCALES).map(t => `<h3>${SCALES[t].name[0].toUpperCase() + SCALES[t].name.slice(1)}</h3><div class="tiles">`
     + [1,2,3,4,5].map(b => `<span class="tile"><i style="background:${tileColor('sc:'+t+':'+b)}"></i><i style="background:${tileColor('si:'+t+':'+b)}"></i><i style="background:${tileColor('sj:'+t+':'+b)}"></i>Position ${b}</span>`).join('')
     + scaleIvs(t).map(iv => `<span class="tile"><i style="background:${tileColor('sd:'+t+':'+iv)}"></i>${DEG[iv]}</span>`).join('') + '</div>').join('');
@@ -2172,6 +2216,7 @@ $('#scr-prog').addEventListener('change', e => {
   if (k==='sound' && !S.sound) AU.stop();
   renderProg();
 });
+$('#pgKnown').onclick = () => { S.chPath = 'known'; S.chKnView = 'list'; S.chKnF = 'all'; chQ = null; show('chords'); };
 $('#cfgTimbre').onclick = e => { const b = e.target.closest('button'); if (!b) return; S.timbre = b.dataset.v; saveS(); AU.setTimbre(); renderProg(); AU.chord(S.timbre==='drive' ? [3,5,5,-1,-1,-1] : [3,2,0,0,0,3]); };
 $('#tryChord').onclick = () => AU.chord(S.timbre==='drive' ? [3,5,5,-1,-1,-1] : [-1,3,2,0,1,0]);
 $('#tryRiff').onclick = () => { if (!AU.init()) return; AU.stop(); [[1,5],[1,8],[2,5],[2,7],[3,5],[3,7],[2,7],[2,5]].forEach(([s,f],i) => AU.play(TUNING[s]+f, i*0.22, 0.85, s)); };

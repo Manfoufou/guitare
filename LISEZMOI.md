@@ -1,4 +1,4 @@
-# Guitare v1.4 : accords et notes du manche (PWA)
+# Guitare v1.5 : accords et notes du manche (PWA)
 
 Application pour mémoriser les **accords de guitare** et les **notes sur le manche**, dans le même esprit
 que l'application Vocabulaire. C'est une **application web installable (PWA)** : une fois installée sur Android,
@@ -42,6 +42,9 @@ elle a son icône, s'ouvre en plein écran et **fonctionne sans connexion Intern
   - Progression séparée pour « Reconnaître » et « Placer ». Les mauvaises réponses proposées sont prises parmi les accords déjà vus.
   - En mode Placer, la forme demandée est indiquée (position ouverte, barré sur la 6e ou la 5e corde).
   - Boutons « Niveau précédent » et « Je connais déjà : niveau suivant » dans les options.
+- **✅ Mes accords** (v1.5) : tous les accords connus, classés par famille avec leur schéma (touche pour écouter), et une révision limitée à ces accords.
+  - Un accord est « connu » après 3 bonnes réponses d'affilée (Reconnaître ou Placer), ou quand son niveau du parcours est passé. Il le reste après une erreur, mais apparaît alors dans **À revoir**.
+  - **📋 Liste** ou **🔁 Réviser** (avec Reconnaître, Placer ou Notes), sur **Tous** ou seulement **À revoir**. Aussi accessible depuis Progrès.
 - **🎛️ Libre** : choix des **catégories** (cumulables, dans « Options ») : ouverts de base, 7e/maj7/sus (ouverts), power chords,
   barrés majeurs/mineurs, barrés 7/m7, avancés (maj7, m7♭5, dim7, 6, 9, aug…). 128 accords, 181 positions.
 
