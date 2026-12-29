@@ -1,4 +1,4 @@
-# Guitare v1.7 : accords et notes du manche (PWA)
+# Guitare v1.8 : accords et notes du manche (PWA)
 
 Application pour mémoriser les **accords de guitare** et les **notes sur le manche**, dans le même esprit
 que l'application Vocabulaire. C'est une **application web installable (PWA)** : une fois installée sur Android,
@@ -55,6 +55,7 @@ elle a son icône, s'ouvre en plein écran et **fonctionne sans connexion Intern
   - **toutes les positions** : trouve toutes les positions de cette note sur le manche (les erreurs sont comptées).
 - **🎧 Oreille** : une note est jouée sur une corde ; touche les cases pour comparer le son, puis valide (la bonne note à l'octave près est acceptée).
 - **🎤 Micro** (v1.3) : une voix annonce une note et une corde (« Do, corde de La »), tu la joues sur ta vraie guitare et le téléphone écoute.
+  Si une seule corde est choisie dans les options, seule la note est annoncée (« Do »).
   - Juste : il passe tout seul à la suivante. Faux : il dit la note entendue, montre la bonne case, et attend que tu la joues.
   - **Toutes les cordes** (dans les options) : la même note à jouer sur chaque corde, de la plus grave à la plus aiguë.
   - Le micro reconnaît la hauteur exacte, mais pas la corde. Entre les cases 0 et 3, chaque son n'existe qu'à un seul endroit ;
@@ -106,6 +107,8 @@ Crédits (licence CC-BY 3.0) : voir `sons/CREDITS.txt`. Ne pas supprimer ce fich
 ## L'écoute au micro
 Depuis la v1.7, l'appli repère chaque attaque, puis compare le son juste avant et juste après pour trouver la note qui vient d'apparaître,
 même si d'autres cordes résonnent encore. Les chocs et frottements sont ignorés. Réglée sur de vrais enregistrements de guitare.
+Depuis la v1.8, pour les notes isolées (Notes > Micro, Gammes > Degré annoncé) : la note attendue est acceptée tout de suite, une autre
+n'est comptée fausse que si elle est confirmée pendant une demi-seconde. Une corde à vide (doigt qui se lève) n'est pas comptée comme une faute.
 Joue une corde à la fois, téléphone tout près. Le son est analysé sur le téléphone, rien n'est envoyé.
 
 ## Installer sur le téléphone

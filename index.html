@@ -368,7 +368,7 @@ details.opts[open] summary::before{content:'▾ '}
     <h2>Zone dangereuse</h2>
     <button class="btn danger" id="btnReset" style="width:100%">Remettre toutes les statistiques à zéro</button>
   </div>
-  <p class="small muted center">Guitare · v1.7 · accordage standard (Mi La Ré Sol Si Mi) · données stockées uniquement sur cet appareil</p>
+  <p class="small muted center">Guitare · v1.8 · accordage standard (Mi La Ré Sol Si Mi) · données stockées uniquement sur cet appareil</p>
   <p class="small muted center">Sons enregistrés : University of Iowa (folk) et quartertone / Freesound (classique), via <a href="https://github.com/nbrosowsky/tonejs-instruments">tonejs-instruments</a>, licence <a href="https://creativecommons.org/licenses/by/3.0/">CC-BY 3.0</a>, notes raccourcies.</p>
 </section>
 </main>
@@ -1585,7 +1585,42 @@ function attackedNote(A, B){
   let e = 0; for (let h=0; h<H; h++) e += B[r*H+h]*B[r*H+h];
   return 8*e > 0.3*B.power ? NN.lo + r : 0;
 }
+// Spectre détaillé d'un long morceau de son (8192 échantillons, soit 170 ms)
+function spectrum(buf){
+  const N = buf.length, M = N*2, re = new Float32Array(M), im = new Float32Array(M); let e = 0;
+  for (let i=0, j=0; i<M; i++){
+    if (i < N){ e += buf[i]*buf[i]; re[j] = buf[i]*(0.5 - 0.5*Math.cos(2*Math.PI*i/(N-1))); }
+    let b = M>>1; while (j & b){ j ^= b; b >>= 1; } j |= b;
+  }
+  for (let L=2; L<=M; L*=2){
+    const w = -2*Math.PI/L, K = L/2;
+    for (let k=0; k<K; k++){
+      const c = Math.cos(w*k), s = Math.sin(w*k);
+      for (let i=k; i<M; i+=L){ const q = i+K, x = re[q]*c - im[q]*s, y = re[q]*s + im[q]*c; re[q] = re[i]-x; im[q] = im[i]-y; re[i] += x; im[i] += y; }
+    }
+  }
+  const out = new Float32Array(M/2); for (let i=0; i<out.length; i++) out[i] = Math.hypot(re[i], im[i])/N;
+  return {a:out, power:e/N};
+}
+// Note isolée, entre deux spectres. Accepte une guitare un peu désaccordée (±40 centièmes de demi-ton).
+function isolatedNote(A, B, sr){
+  const M = B.a.length*2, out = [[], []];
+  const at = (s, f) => { const x = f*M/sr, i = x|0; return s.a[i] + (s.a[i+1]-s.a[i])*(x-i); };
+  for (let m=NN.lo; m<=NN.hi; m++){
+    let best = -1, bd = 0;
+    for (let d=-40; d<=40; d+=10){
+      const f = 440*Math.pow(2, (m-69+d/100)/12); let v = 0;
+      for (let h=1; h<=NN.H; h++) if (h*f <= 5000) v += Math.sqrt(Math.max(0, at(B, h*f) - at(A, h*f)));
+      if (v > best){ best = v; bd = d; }
+    }
+    const f = 440*Math.pow(2, (m-69+bd/100)/12);
+    for (let h=1; h<=NN.H; h++) [A, B].forEach((s, i) => out[i].push(h*f <= 5000 ? at(s, h*f) : 0));
+  }
+  out[1].power = B.power;
+  return attackedNote(out[0], out[1]);
+}
 const MIC = {
+  size:8192, votes:[], longs:[], expect:null, base:null,   // expect : notes attendues (acceptées dès qu'elles sont reconnues) ; base : corde à vide attendue
   on:false, seq:false, prev:[], ctx:null, stream:null, timer:0, tok:0, hold:true, floor:0.001, hist:[], fresh:false, pre:null, onsetT:0, onNote:null, lock:null,
   async start(){
     const tok = ++this.tok;
@@ -1598,11 +1633,11 @@ const MIC = {
       await ctx.resume();
     } catch(e){ if (stream) stream.getTracks().forEach(t => t.stop()); ctx.close(); throw e; }
     if (tok !== this.tok){ stream.getTracks().forEach(t => t.stop()); ctx.close(); return false; }
-    const an = ctx.createAnalyser(); an.fftSize = 4096;
+    const an = ctx.createAnalyser(); an.fftSize = this.size;
     const src = ctx.createMediaStreamSource(stream); src.connect(an);
     Object.assign(this, {on:true, ctx, stream, src, hold:true, floor:0.001});
     this.reset();
-    const buf = new Float32Array(4096);
+    const buf = new Float32Array(this.size);
     this.timer = setInterval(() => { an.getFloatTimeDomainData(buf); this.process(buf, ctx.sampleRate, performance.now()); }, 40);
     stream.getAudioTracks()[0].onended = () => { if (this.stream === stream) micOff(); };
     if (navigator.wakeLock) navigator.wakeLock.request('screen').then(l => { if (tok === this.tok) this.lock = l; else l.release(); }).catch(() => {});
@@ -1615,9 +1650,10 @@ const MIC = {
     if (this.lock) this.lock.release().catch(() => {});
     this.stream = this.ctx = this.src = this.lock = null;
   },
-  reset(){ this.hist = []; this.prev = []; this.onsetT = -1e4; this.fresh = false; },
+  reset(){ this.votes = []; this.longs = []; this.hist = []; this.prev = []; this.onsetT = -1e4; this.fresh = false; },
   // Une note n'est jugée qu'après une nouvelle attaque : la corde précédente qui résonne encore est ignorée
-  process(buf, sr, t){
+  process(long, sr, t){
+    const buf = long.subarray(long.length - 4096);
     let e = 0; for (let i=buf.length-2048; i<buf.length; i++) e += buf[i]*buf[i];
     const rms = Math.sqrt(e/2048);
     this.floor = Math.min(0.005, Math.max(0.0005, Math.min(rms, this.floor*1.002)));   // monte lentement : des cordes qui résonnent ne sont pas du bruit de fond
@@ -1632,17 +1668,36 @@ const MIC = {
     P.push({buf:buf.slice(), a:null}); if (P.length > 4) P.shift();
     const amps = x => x.a || (x.a = harmAmps(x.buf, sr));
     const emit = (A, B) => { this.fresh = false; this.hist = []; const n = attackedNote(A, B); if (n && this.onNote) this.onNote(n); };
+    const attack = h.length >= 3 && (hf > 1.4*Math.min(...h.map(x => x.hf)) || vol > 1.35*Math.min(...h.map(x => x.vol)));
+    if (!this.seq){ this.isolated(long, sr, t, loud && attack); return; }
     if (this.fresh){ if (since >= 90) emit(this.pre, amps(P[P.length-1])); return; }
     if (!loud || h.length < 3 || P.length < 3) return;
-    if (since > (this.seq ? 170 : 350) && (hf > 1.4*Math.min(...h.map(x => x.hf)) || vol > 1.35*Math.min(...h.map(x => x.vol)))){
+    if (since > 170 && attack){
       this.fresh = true; this.onsetT = t; this.pre = amps(P[P.length-3]); return;
     }
     // gamme enchaînée : note jouée doucement, sans attaque nette, mais dont la hauteur est nouvelle
-    if (this.seq && since > 300 && P.length > 3){
+    if (since > 300 && P.length > 3){
       const A = amps(P[0]), B = amps(P[3]); let up = 0, tot = 0;
       for (let i=0; i<B.length; i+=NN.H){ let v = 0, w = 0; for (let k=i; k<i+NN.H; k++){ const x = Math.max(0, B[k]-A[k]); v += x*x; w += B[k]*B[k]; } up = Math.max(up, v); tot = Math.max(tot, w); }
       if (up > 0.5*tot){ this.onsetT = t; P.length = 0; emit(A, B); }
     }
+  },
+  // Note isolée : la note attendue est acceptée tout de suite, une autre seulement si elle est confirmée plusieurs fois.
+  // Si une nouvelle attaque arrive entre-temps (doigt levé, puis vraie note), c'est elle qui compte.
+  isolated(long, sr, t, attack){
+    const L = this.longs, since = t - this.onsetT;
+    L.push(long.slice()); if (L.length > 3) L.shift();
+    if (attack && since > 220 && L.length > 2){ this.fresh = true; this.onsetT = t; this.pre = spectrum(L[0]); this.votes = []; return; }
+    if (!this.fresh || since < 190) return;
+    let n = isolatedNote(this.pre, spectrum(long), sr);
+    const wanted = this.expect ? this.expect() : [], good = wanted.includes(n);
+    // note trop aiguë pour la corde demandée : c'est une harmonique de la note jouée (Do entendu pour un Fa grave)
+    const b = this.base ? this.base() : null;
+    if (n && b !== null && n > b + 15){ const k = [12,19,24,28,31].map(d => n-d).find(x => x >= b && x <= b + 12); if (k) n = k; }
+    const v = this.votes; v.push(n);
+    const same = n && v.length >= 4 && v.slice(-4).every(x => x === n);
+    if (good || (same && since >= 450)){ this.fresh = false; this.votes = []; if (this.onNote && (good || !wanted.includes(n))) this.onNote(n); }
+    else if (since > 1200){ this.fresh = false; this.votes = []; }
   },
 };
 let sayTok = 0, sayUtt = null;
@@ -1661,6 +1716,13 @@ function say(text){
 }
 const spokenEn = en => (S.notation==='en' ? en[0] : FR[en[0]]) + (en[1]==='♯' ? ' dièse' : en[1]==='♭' ? ' bémol' : '');
 const spoken = pc => spokenEn(spellArr()[pc]);
+// Ce que l'exercice en cours attend : aide l'écoute à trancher
+MIC.expect = () => {
+  if (S.scr==='notes' && ntQ && ntQ.mode.startsWith('mic')){ const p = micCur(ntQ); return p ? micFrets(p).map(f => TUNING[p.s]+f) : []; }
+  if (S.scr==='scales' && scQ && scQ.target) return scQ.pos.filter(p => p.iv===scQ.target.iv).map(p => p.p);
+  return [];
+};
+MIC.base = () => { const p = S.scr==='notes' && ntQ && ntQ.mode.startsWith('mic') ? micCur(ntQ) : null; return p ? TUNING[p.s] : null; };
 const spokenStr = s => 'corde de ' + ['Mi grave','La','Ré','Sol','Si','Mi aigu'][s];
 function micMeter(rms, m, dev){
   const b = $('.screen.on #micLvl'); if (!b) return;
@@ -1682,7 +1744,7 @@ const micFrets = p => [...Array(S.ntMax+1).keys()].filter(f => (TUNING[p.s]+f)%1
 function micAsk(){
   const q = ntQ; if (!q || !MIC.on) return;
   MIC.seq = false;
-  say(q.mode==='micall' ? spoken(q.p.pc) + ', sur toutes les cordes.' : spoken(q.p.pc) + ', ' + spokenStr(q.p.s) + '.');
+  say(q.mode==='micall' ? spoken(q.p.pc) + ', sur toutes les cordes.' : spoken(q.p.pc) + (S.ntStrings.length===1 ? '.' : ', ' + spokenStr(q.p.s) + '.'));   // une seule corde choisie : inutile de la redire
 }
 MIC.onNote = m => {
   if (S.scr==='scales'){ scHear(m); return; }
@@ -1701,6 +1763,9 @@ MIC.onNote = m => {
     q.pass = true; q.msg = null; MIC.hold = true; renderNoteHead(); renderNote();
     setTimeout(() => { if (ntQ===q && MIC.on && S.scr==='notes') newNote(); }, 1100);
     return;
+  }
+  if (m === TUNING[p.s] && pc !== p.pc){   // corde à vide : le plus souvent un doigt qui se lève, pas une réponse
+    q.msg = {cls:'info', t:`J'entends la corde ${strName(p.s)} à vide. Ce n'est pas compté : joue ta note.`}; renderNote(); return;
   }
   if (pc === p.pc){   // bonne note, autre octave : pas une faute, mais pas la bonne corde
     q.msg = {cls:'info', t:`Bonne note, mais pas à la bonne hauteur : tu n'es pas sur la corde ${strName(p.s)}. Essaie encore.`};
@@ -1721,7 +1786,7 @@ function micMiss(pc){
 }
 function renderMic(q){
   if (!MIC.on) return `<div class="qcard"><div class="qlabel">🎤 La voix annonce, tu joues sur ta guitare</div>
-    <p class="small">1. Une voix dit une note et une corde, par exemple « Do, corde de La ».<br>2. Tu la joues sur ta vraie guitare.<br>3. Le téléphone écoute : si c'est juste, il passe à la suivante ; sinon, il te montre où elle est.</p>
+    <p class="small">${S.ntStrings.length===1 ? `1. Une voix dit une note, à jouer sur la corde ${strName(S.ntStrings[0])}.` : '1. Une voix dit une note et une corde, par exemple « Do, corde de La ».'}<br>2. Tu la joues sur ta vraie guitare.<br>3. Le téléphone écoute : si c'est juste, il passe à la suivante ; sinon, il te montre où elle est.</p>
     <p class="small muted">Accorde ta guitare, joue une seule corde à la fois et pose le téléphone tout près. Le son est analysé sur ton téléphone : rien n'est enregistré ni envoyé.</p>
     ${q.err ? `<div class="fb ko">${q.err}</div>` : ''}</div><button class="btn primary next" data-act="micon">🎤 Démarrer</button>`;
   const p = micCur(q) || q.targets[q.targets.length-1], all = q.mode==='micall', dots = [];
@@ -1951,6 +2016,7 @@ function scHear(m){
       q.pass = true; q.heard = hit; MIC.hold = true; renderScale();
       setTimeout(() => { if (scQ===q && MIC.on && S.scr==='scales') newScale(); }, 1100);
     } else if (iv===q.target.iv){ q.msg = 'Bonne note, mais en dehors de la position. Cherche-la dans les cases affichées.'; renderScale(); }
+    else if (TUNING.includes(m) && !q.pos.some(p => p.p===m)){ q.msg = 'J\'entends une corde à vide. Ce n\'est pas compté : joue ta note.'; renderScale(); }
     else scMicMiss(m);
     return;
   }
