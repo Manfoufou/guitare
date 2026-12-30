@@ -28,8 +28,8 @@ body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background
 header{background:var(--accent);color:#fff;padding:calc(10px + env(safe-area-inset-top)) 16px 10px;display:flex;align-items:center;gap:10px}
 @media (prefers-color-scheme:dark){header{background:#1d2a40}}
 header h1{font-size:18px;margin:0;flex:1;font-weight:650}
-header .count{font-size:13px;opacity:.85}
-main{flex:1;overflow-y:auto;padding:14px 14px 90px}
+header .count{font-size:13px;opacity:.85;white-space:nowrap}
+main{flex:1;overflow-y:auto;overflow-anchor:none;padding:14px 14px 90px}
 nav{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--line);display:flex;
   padding-bottom:env(safe-area-inset-bottom);z-index:5}
 nav button{flex:1;border:0;background:none;color:var(--muted);padding:9px 0 8px;font-size:12px;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer}
@@ -63,6 +63,13 @@ nav button.on{color:var(--accent);font-weight:650}
 .btnbar.stick{position:sticky;bottom:calc(env(safe-area-inset-bottom) - 26px);z-index:3}
 .btnbar.stick .btn{box-shadow:0 4px 16px rgba(10,20,40,.25)}
 .btnbar.stick .btn.ghost{background:var(--card)}
+.dock{position:sticky;bottom:calc(env(safe-area-inset-bottom) - 26px);z-index:3;margin-bottom:12px}
+.dock .btnbar,.dock .btn.next{margin:0;position:static}
+.dock .btn{box-shadow:0 4px 16px rgba(10,20,40,.25)}
+.dock .btn.ghost{background:var(--card)}
+.dockmsg{max-height:32vh;overflow-y:auto;border-radius:12px;margin-bottom:8px;box-shadow:0 4px 16px rgba(10,20,40,.25);background:var(--card)}
+.dockmsg .fb{margin:0}
+.dockmsg .fb+.fb{border-radius:0 0 12px 12px}
 .btnbar{display:flex;gap:8px;margin-bottom:12px}
 .btnbar .btn{flex:1;padding:13px 4px}
 .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;text-align:center;margin-top:12px}
@@ -170,6 +177,36 @@ details.opts[open] summary::before{content:'▾ '}
 .toast.on{opacity:1;transform:translateX(-50%)}
 .empty{text-align:center;padding:30px 14px}
 .empty .big{font-size:44px}
+.metpill{display:flex;flex:none;border-radius:18px;background:rgba(255,255,255,.16);overflow:hidden}
+.metpill button{border:0;background:none;color:#fff;font:inherit;font-size:14px;font-weight:650;padding:7px 9px;cursor:pointer;display:flex;align-items:center;gap:5px;min-width:36px;justify-content:center}
+.metpill #metGo2{border-left:1px solid rgba(255,255,255,.25)}
+#metPill svg{width:17px;height:17px}
+#metPill.b1{animation:mb1 .22s}
+#metPill.b2{animation:mb2 .3s}
+@keyframes mb1{0%{background:rgba(255,255,255,.55)}}
+@keyframes mb2{0%{background:#ff8a00}}
+#met{position:fixed;left:0;right:0;top:var(--hd,48px);bottom:var(--nv,53px);background:var(--bg);z-index:4;display:flex;flex-direction:column}
+.metin{flex:1;overflow-y:auto;padding:14px 14px 4px;width:100%;max-width:680px;margin:0 auto}
+.metbar{display:flex;gap:8px;padding:10px 14px;width:100%;max-width:680px;margin:0 auto}
+.metbar .btn{flex:1;padding:14px 4px;touch-action:manipulation}
+.metbar .btn.ghost{background:var(--card)}
+.metbig{display:flex;align-items:center;gap:6px;margin:12px 0 8px}
+.metbig div{flex:1;text-align:center}
+.metbig b{display:block;font-size:54px;line-height:1;font-variant-numeric:tabular-nums}
+.metbig button{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:12px;width:46px;height:46px;font-size:16px;font-weight:600;cursor:pointer;touch-action:manipulation}
+#metBeats{display:flex;gap:6px;margin:12px 0 8px}
+#metBeats button{flex:1;border:2px solid var(--line);background:none;border-radius:12px;height:58px;color:var(--muted);font:inherit;font-size:12px;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:3px;padding:4px 0;cursor:pointer}
+#metBeats i{display:block;width:60%;border-radius:4px;background:var(--l1)}
+#metBeats .l0 i{height:3px;background:var(--line)}
+#metBeats .l1 i{height:14px}
+#metBeats .l2 i{height:28px;background:var(--accent)}
+#metBeats .now{border-color:#ff8a00;background:rgba(255,138,0,.2);color:var(--ink)}
+.metch{flex:1;text-align:center;border:2px solid var(--line);border-radius:12px;padding:6px 4px;margin-top:8px;opacity:.7}
+.metch.on{border-color:#ff8a00;opacity:1}
+.metch b{display:block;font-size:22px}
+.metnums{font-size:14px;line-height:2.6;margin-bottom:4px}
+.metnums input[type=number]{width:62px;padding:7px 6px;text-align:center;margin:0 2px}
+#metEx{width:100%;padding:11px 10px;border:1px solid var(--line);border-radius:10px;font-size:16px;background:var(--bg);color:var(--ink)}
 .hidden{display:none!important}
 </style>
 </head>
@@ -177,6 +214,7 @@ details.opts[open] summary::before{content:'▾ '}
 <header>
   <h1>🎸 Guitare</h1>
   <span class="count" id="hdrCount"></span>
+  <div class="metpill"><button id="metPill" aria-label="Ouvrir le métronome"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 2h6l3.5 16h-13zM5 13h10M10 13l5.5-9"/></svg><span id="metPillT"></span></button><button id="metGo2"></button></div>
 </header>
 
 <main>
@@ -336,6 +374,11 @@ details.opts[open] summary::before{content:'▾ '}
     <div id="pgScales"></div>
   </div>
   <div class="card">
+    <h2>Métronome</h2>
+    <div id="pgMet"></div>
+    <button class="btn ghost" id="pgMetOpen" style="width:100%;margin-top:10px">Ouvrir le métronome</button>
+  </div>
+  <div class="card">
     <h2>Notes sur le manche</h2>
     <div class="small muted">Réussite par case (modes Nommer et Trouver). Les cases rouges sont celles à travailler.</div>
     <div id="pgNeck"></div>
@@ -368,10 +411,52 @@ details.opts[open] summary::before{content:'▾ '}
     <h2>Zone dangereuse</h2>
     <button class="btn danger" id="btnReset" style="width:100%">Remettre toutes les statistiques à zéro</button>
   </div>
-  <p class="small muted center">Guitare · v1.8 · accordage standard (Mi La Ré Sol Si Mi) · données stockées uniquement sur cet appareil</p>
+  <p class="small muted center">Guitare · v1.9 · accordage standard (Mi La Ré Sol Si Mi) · données stockées uniquement sur cet appareil</p>
   <p class="small muted center">Sons enregistrés : University of Iowa (folk) et quartertone / Freesound (classique), via <a href="https://github.com/nbrosowsky/tonejs-instruments">tonejs-instruments</a>, licence <a href="https://creativecommons.org/licenses/by/3.0/">CC-BY 3.0</a>, notes raccourcies.</p>
 </section>
 </main>
+
+<!-- ============ MÉTRONOME ============ -->
+<div id="met" class="hidden" role="dialog" aria-label="Métronome">
+  <div class="metin">
+    <div class="card">
+      <div class="row"><h2 class="grow" style="margin:0">Métronome</h2><button class="btn ghost" id="metClose" style="padding:7px 12px">Fermer ✕</button></div>
+      <div class="metbig"><button data-d="-5">−5</button><button data-d="-1">−1</button><div><b id="metBpm"></b><span class="small muted" id="metName"></span></div><button data-d="1">+1</button><button data-d="5">+5</button></div>
+      <input type="range" min="30" max="240" step="1" id="metRange" aria-label="Tempo">
+      <div id="metBeats"></div>
+      <div class="small muted center" id="metStatus" style="min-height:18px"></div>
+      <div id="metChord"></div>
+    </div>
+    <div class="card">
+      <label class="f" style="margin-top:0">Temps par mesure</label>
+      <div class="seg" id="metSig"><button data-v="2">2</button><button data-v="3">3</button><button data-v="4">4</button><button data-v="5">5</button><button data-v="6">6</button><button data-v="7">7</button></div>
+      <label class="f">Clics par temps</label>
+      <div class="seg small" id="metSub"><button data-v="1">1</button><button data-v="2">2</button><button data-v="3">3</button><button data-v="4">4</button><button data-v="s">Shuffle</button></div>
+      <label class="f">Son</label>
+      <div class="seg" id="metSnd"><button data-v="bois">Bois</button><button data-v="clic">Clic</button><button data-v="bat">Batterie</button></div>
+      <label class="f">Volume du métronome</label>
+      <input type="range" min="0" max="1" step="0.05" id="metVol">
+    </div>
+    <div class="card">
+      <h2>S'entraîner</h2>
+      <div class="switch"><span>📈 Accélérer peu à peu</span><input type="checkbox" id="metUp"></div>
+      <div class="metnums" id="metUpBox">+ <input type="number" inputmode="numeric" data-num="upStep"> toutes les <input type="number" inputmode="numeric" data-num="upBars"> mesures, jusqu'à <input type="number" inputmode="numeric" data-num="upMax"></div>
+      <div class="switch"><span>🤫 Mesures silencieuses</span><input type="checkbox" id="metGap"></div>
+      <div class="metnums" id="metGapBox"><input type="number" inputmode="numeric" data-num="gapOn"> avec le son, puis <input type="number" inputmode="numeric" data-num="gapOff"> sans : tu gardes le tempo seul.</div>
+      <label class="f">🎸 Enchaîner des accords (nombre de mesures par accord)</label>
+      <div class="seg small" id="metCh"><button data-v="0">Non</button><button data-v="1">1</button><button data-v="2">2</button><button data-v="4">4</button></div>
+      <p class="small muted" id="metChNote" style="margin:6px 0 0"></p>
+    </div>
+    <div class="card">
+      <h2>Mes tempos</h2>
+      <select id="metEx" aria-label="Exercice travaillé"></select>
+      <p class="small muted" id="metExInfo" style="margin:8px 0"></p>
+      <button class="btn ghost" id="metSave" style="width:100%"></button>
+      <p class="small muted" style="margin:8px 0 0">À toucher quand tu joues l'exercice proprement à ce tempo, sans erreur.</p>
+    </div>
+  </div>
+  <div class="metbar"><button class="btn ghost" id="metTap">👆 Taper le tempo</button><button class="btn primary" id="metGo"></button></div>
+</div>
 
 <nav>
   <button data-scr="chords"><span class="ic">🎸</span>Accords</button>
@@ -786,7 +871,7 @@ function board(o){
   let L = o.cell || 40;
   if (v && o.numbers && S.neckSize !== 'big'){   // cases raccourcies pour que le manche tienne à l'écran
     const zoom = Math.min(window.innerWidth - 56, o.maxw || across) / across;
-    L = Math.min(L, Math.max(18, (window.innerHeight * (S.neckSize==='small' ? 0.4 : 0.52) / zoom - O - E) / n));
+    L = Math.min(L, Math.max(18, (Math.min(window.innerHeight * (S.neckSize==='small' ? 0.4 : 0.52), o.tight ? window.innerHeight - 395 : 1e4) / zoom - O - E) / n));
   }
   const along = O + n*L + E;
   const W = v ? across : along, H = v ? along : across;
@@ -876,7 +961,7 @@ function chordDiagram(v, {size='m', labels=false, roots=false, mark=-1, roles=fa
 function toast(msg){ const t = $('#toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove('on'), 2000); }
 function refreshHeader(){
   const st = streakDays();
-  $('#hdrCount').textContent = (st ? '🔥 ' + st + ' j · ' : '') + todayN() + ' / ' + S.goal + " aujourd'hui";
+  $('#hdrCount').textContent = (st ? '🔥 ' + st + ' j · ' : '') + todayN() + ' / ' + S.goal;
 }
 function setSeg(el, val){ el.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === String(val))); }
 function show(scr){
@@ -892,16 +977,34 @@ function show(scr){
   $('main').scrollTop = 0;
 }
 document.querySelectorAll('nav button').forEach(b => b.onclick = () => show(b.dataset.scr));
-// Après une réponse : amène le bouton « Suivant » à l'écran ; nouvelle question : remonte à la carte si besoin
-let revealNew = false, revealDone = false;
-function reveal(sel){
-  const area = $(sel), c = area.firstElementChild;
-  if (revealNew){ revealNew = false; revealDone = false; if (c && c.getBoundingClientRect().top < 0) c.scrollIntoView({block:'start'}); return; }
-  if (!revealDone && area.querySelector('[data-act="next"]') && c){
-    revealDone = true;
-    const m = $('main'), top = c.getBoundingClientRect().top - m.getBoundingClientRect().top;
-    if (top > 4) m.scrollTo({top: m.scrollTop + top - 6, behavior:'smooth'});
+// Affiche une question ou sa réponse sans faire bouger le manche (ou les choix) à l'écran.
+// Le message et « Suivant » sont dans un bandeau collé en bas (dock), par-dessus la page.
+let revealNew = false, held = null, noHold = false, rest = null, placed = false, crowded = false;
+const NEXT = '<button class="btn primary next" data-act="next">Suivant ➜</button>';
+const dock = (msg, btns = NEXT) => `<div class="dock">${msg ? `<div class="dockmsg">${msg}</div>` : ''}${btns}</div>`;
+const anchorOf = area => area.querySelector('.board, .earbig, .choices');
+const topOf = el => el ? el.getBoundingClientRect().top : null;
+document.addEventListener('click', e => {
+  const a = e.target.closest('#chArea,#ntArea,#scArea');
+  noHold = !a; held = a ? topOf(anchorOf(a)) : null;      // position au moment du toucher
+  setTimeout(() => { held = null; noHold = false; }, 0);
+}, true);
+function paint(sel, html){
+  const area = $(sel), m = $('main'), fresh = revealNew; revealNew = false;
+  let y = held !== null ? held : topOf(anchorOf(area)); held = null;
+  if (fresh && rest !== null) y = rest;                   // après avoir fait défiler pour lire la solution : retour à la même place
+  area.innerHTML = html;
+  area.style.minHeight = Math.max(0, m.clientHeight - 96) + 'px';   // la page ne raccourcit pas d'une question à l'autre
+  const a = anchorOf(area), done = !!area.querySelector('.btn.primary[data-act="next"]');
+  if (noHold){ placed = crowded = false; rest = null; return; }     // onglet ou option touchés : rien à garder
+  if (a && y !== null) m.scrollTop += topOf(a) - y;
+  // une seule fois par exercice, si le bandeau cachait le manche : la question se cale en haut
+  if (MIC.on) crowded = true;
+  if (fresh && crowded && !placed){
+    placed = true; const t = topOf(area.firstElementChild) - topOf(m); if (t > 6) m.scrollTop += t - 6;
   }
+  if (fresh || !done) rest = null;
+  else if (rest === null){ rest = topOf(a); const d = area.querySelector('.dock'); if (a && d && topOf(d) < a.getBoundingClientRect().bottom - 4) crowded = true; }
 }
 const empty = msg => `<div class="card empty"><div class="big">🎸</div><p class="muted">${msg}</p></div>`;
 
@@ -1060,7 +1163,8 @@ function renderKnown(){
   if (!l.length) return empty(S.chKnF==='bad' ? 'Rien à revoir : tes dernières réponses sont justes sur tous tes accords connus. 🎉'
     : 'Pas encore d\'accord connu. Un accord arrive ici après 3 bonnes réponses d\'affilée (Reconnaître ou Placer), ou quand tu passes son niveau dans le Parcours.');
   const sq = (k, v) => `<i class="sq" style="background:${tileColor(k + v.skey)}"></i>`;
-  return `<p class="small muted" style="margin:0 0 4px">Touche un accord pour l'écouter. Carrés : 🔎 reconnaître, puis ✋ placer (vert = maîtrisé, orange = en cours, rouge = dernière réponse fausse, gris = jamais fait).</p>`
+  return `<p class="small muted" style="margin:0 0 4px">Touche un accord pour l'écouter. Carrés : 🔎 reconnaître, puis ✋ placer (vert = maîtrisé, orange = en cours, rouge = dernière réponse fausse, gris = jamais fait).</p>
+    <button class="btn ghost" data-met="ch" style="width:100%;margin-top:6px">Enchaîner mes accords au métronome</button>`
     + TYPE_ORDER.map(t => { const g = l.filter(v => v.type===t); if (!g.length) return '';
       return `<h3>${esc(KN_TITLE[t])} <span class="small muted">${g.length}</span></h3><div class="kngrid">` + g.map(v =>
         `<div class="dcard" data-v="${esc(v.id)}"><b>${esc(vName(v))}</b>${shapeShort(v)}<div class="sqs">${sq('cr:', v)}${sq('cp:', v)}</div>${chordDiagram(v, {size:'s'})}</div>`).join('') + '</div>'; }).join('');
@@ -1075,12 +1179,12 @@ function renderChord(){
 const levelUpBox = q => q.levelUp ? `<div class="fb info">🎉 <b>Niveau ${q.levelUp} débloqué : ${STAGES[q.levelUp-1].name}</b><br><span class="small">Nouveaux accords : ${stageNames(q.levelUp-1)}. Les anciens continuent de revenir en révision.</span></div>` : '';
 function renderGuess(){
   const q = chQ, cn = chordName(q.v.pc, q.v.type), hide = S.ear && !q.done;
-  let h = `<div class="qcard"><div class="row"><span class="qlabel grow">${S.ear ? '🎧 Quel accord entends-tu ?' : 'Quel est cet accord ?'}</span>
+  let msg = '', h = `<div class="qcard"><div class="row"><span class="qlabel grow">${S.ear ? '🎧 Quel accord entends-tu ?' : 'Quel est cet accord ?'}</span>
     <button class="speak" data-act="play" title="Écouter (gratté)">🔊</button><button class="speak" data-act="arp" title="Écouter (arpège)">🎼</button></div>`;
   h += hide ? `<div class="earbig" data-act="play">🎧<div class="small muted">Touche pour réécouter · 🎼 pour l'arpège</div></div>`
             : chordDiagram(q.v, {size:'g', labels:q.done, roots:q.done});
   if (q.done){
-    h += `<div class="fb ${q.ok?'ok':'ko'}">${q.ok ? '✔ Bravo !' : '✘ Non…'} C'est <b>${esc(chordMain(cn))}</b> — ${esc(chordSub(cn))}<br>
+    msg = `<div class="fb ${q.ok?'ok':'ko'}">${q.ok ? '✔ Bravo !' : '✘ Non…'} C'est <b>${esc(chordMain(cn))}</b> — ${esc(chordSub(cn))}<br>
       <span class="small">Notes : ${chordTones(q.v.pc, q.v.type)}</span></div>` + levelUpBox(q);
   }
   h += '</div><div class="choices">' + q.choices.map((c,i) => {
@@ -1089,8 +1193,8 @@ function renderGuess(){
     if (q.done){ if (c.pc===q.v.pc && c.type===q.v.type) cls = 'right'; else if (i===q.picked) cls = 'wrong'; }
     return `<button class="choice ${cls}" data-i="${i}" ${q.done?'disabled':''}><b>${esc(chordMain(n))}</b><span>${esc(S.notation==='both' ? n.fr : n.desc)}</span></button>`;
   }).join('') + '</div>';
-  if (q.done) h += '<button class="btn primary next" data-act="next">Suivant ➜</button>';
-  $('#chArea').innerHTML = h; reveal('#chArea');
+  if (q.done) h += dock(msg);
+  paint('#chArea', h);
 }
 function answerGuess(i){
   const q = chQ; if (q.done) return;
@@ -1151,12 +1255,12 @@ function noteChoiceLabel(pc){
 function renderNotesQ(){
   const q = chQ, v = q.v, cn = chordName(v.pc, v.type), arr = chordSpelling(v.pc, v.type);
   const req = chordPcs(v.pc, v.type);
-  let h = '<div class="qcard">';
+  let msg = '', h = '<div class="qcard">';
   if (q.sub==='spell'){
     h += `<div class="row"><span class="qlabel grow">Quelles sont les notes de l'accord ?</span><button class="speak" data-act="play">🔊</button></div>
       <div class="prompt">${esc(chordMain(cn))}<small>${esc(chordSub(cn))} · ${req.length} notes à trouver</small></div>`;
-    if (q.done) h += `<div class="fb ${q.ok?'ok':'ko'}">${q.ok ? '✔ Bravo !' : '✘ Pas tout à fait.'} ${esc(chordMain(cn))} = ${chordTones(v.pc, v.type)}
-      <div class="small" style="margin-top:4px">💡 ${FORMULA[v.type]}</div></div>${ruler(v.pc, v.type)}`;
+    if (q.done) msg = `<div class="fb ${q.ok?'ok':'ko'}">${q.ok ? '✔ Bravo !' : '✘ Pas tout à fait.'} ${esc(chordMain(cn))} = ${chordTones(v.pc, v.type)}
+      <div class="small" style="margin-top:4px">💡 ${FORMULA[v.type]}</div></div>`;
     h += '</div><div class="choices n12">' + [0,1,2,3,4,5,6,7,8,9,10,11].map(pc => {
       const l = noteChoiceLabel(pc), on = q.sel.has(pc), inC = req.includes(pc);
       const cls = q.done ? (inC && on ? 'right' : inC ? 'missed' : on ? 'wrong' : '') : on ? 'picked' : '';
@@ -1168,8 +1272,8 @@ function renderNotesQ(){
   else if (q.sub==='name'){
     h += `<div class="row"><span class="qlabel grow">Quel accord forment ces notes ?</span><button class="speak" data-act="play">🔊</button></div>
       <div class="prompt" style="font-size:26px">${TYPES[v.type].iv.map(i => noteShort((v.pc+i)%12, arr)).join(' – ')}<small>la première note est la tonique</small></div>`;
-    if (q.done) h += `<div class="fb ${q.ok?'ok':'ko'}">${q.ok ? '✔ Bravo !' : '✘ Non…'} C'est <b>${esc(chordMain(cn))}</b> — ${esc(chordSub(cn))}
-      <div class="small" style="margin-top:4px">💡 ${FORMULA[v.type]}</div></div>${ruler(v.pc, v.type)}`;
+    if (q.done) msg = `<div class="fb ${q.ok?'ok':'ko'}">${q.ok ? '✔ Bravo !' : '✘ Non…'} C'est <b>${esc(chordMain(cn))}</b> — ${esc(chordSub(cn))}
+      <div class="small" style="margin-top:4px">💡 ${FORMULA[v.type]}</div></div>`;
     h += '</div><div class="choices">' + q.choices.map((c,i) => {
       const n = chordName(c.pc, c.type);
       let cls = ''; if (q.done){ if (c.pc===v.pc && c.type===v.type) cls = 'right'; else if (i===q.picked) cls = 'wrong'; }
@@ -1181,16 +1285,17 @@ function renderNotesQ(){
     h += `<div class="row"><span class="qlabel grow">Quel est le rôle de la note « ? »</span><button class="speak" data-act="play">🔊</button></div>
       <div class="prompt">${esc(chordMain(cn))}<small>${esc(chordSub(cn))}</small></div>
       ${chordDiagram(v, {size:'g', mark: q.done ? -1 : q.target, roles: q.done, roots:true})}`;
-    if (q.done) h += `<div class="fb ${q.ok?'ok':'ko'}">${q.ok ? '✔ Bravo !' : '✘ Non…'} Sur la corde ${strName(q.target)}, c'est <b>${noteShort((v.pc+tiv)%12, arr)}</b> : la <b>${roleFr(v.type, tiv)}</b> (${ivLab(v.type, tiv)}).
+    if (q.done) msg = `<div class="fb ${q.ok?'ok':'ko'}">${q.ok ? '✔ Bravo !' : '✘ Non…'} Sur la corde ${strName(q.target)}, c'est <b>${noteShort((v.pc+tiv)%12, arr)}</b> : la <b>${roleFr(v.type, tiv)}</b> (${ivLab(v.type, tiv)}).
       <div class="small" style="margin-top:4px">Le schéma montre maintenant le rôle de chaque note (la tonique en rouge).</div></div>`;
     h += '</div><div class="choices n12">' + [...new Set(TYPES[v.type].iv.map(i => i % 12))].map(i => {
       let cls = ''; if (q.done){ if (i===tiv) cls = 'right'; else if (i===q.picked) cls = 'wrong'; }
       return `<button class="choice ${cls}" data-role="${i}" ${q.done?'disabled':''}><b>${ivLab(v.type, i)}</b><span>${roleFr(v.type, i).split(' (')[0]}</span></button>`;
     }).join('') + '</div>';
   }
-  if (q.done) h += '<button class="btn primary next" data-act="next">Suivant ➜</button>';
+  if (q.done && q.sub!=='role') h += `<div class="card">${ruler(v.pc, v.type)}</div>`;
+  if (q.done) h += dock(msg + levelUpBox(q));
   h += theoryCard();
-  $('#chArea').innerHTML = h; reveal('#chArea');
+  paint('#chArea', h);
 }
 function notesAnswer(ok){
   const q = chQ; q.done = true; q.ok = ok;
@@ -1198,7 +1303,6 @@ function notesAnswer(ok){
   q.levelUp = checkLevelUp();
   AU.chord(q.v.frets);
   renderChordHead(); renderNotesQ();
-  if (q.levelUp) $('#chArea .fb').insertAdjacentHTML('afterend', levelUpBox(q));
 }
 function notesClick(e){
   const q = chQ; if (q.done && !e.target.closest('[data-act]')) return false;
@@ -1229,7 +1333,7 @@ function renderPlace(){
     else dots.push({s, f, cls, t});
   });
   const outside = q.pos.some(f => f > 0 && (f < q.win || f > q.win+4));
-  let h = `<div class="qcard"><div class="qlabel">Place les doigts pour l'accord</div>
+  let msg = '', h = `<div class="qcard"><div class="qlabel">Place les doigts pour l'accord</div>
     <div class="prompt">${esc(chordMain(cn))}<small>${esc(chordSub(cn))} · ${shapeLong(q.v)}</small></div>`;
   const gaveUp = q.done && !q.res;
   if (gaveUp) h += '<div data-ref="0" style="cursor:pointer">' + chordDiagram(q.refs[0], {size:'l', labels:true, roots:true}) + '</div>' + `<div class="tab center" style="display:block;margin:6px 0 0">${q.refs[0].frets.map(f => f<0 ? 'x' : f).join('')}</div>`;
@@ -1242,7 +1346,7 @@ function renderPlace(){
   if (!q.done && q.pos.every(f => f < 0)) h += '<div class="small muted center" style="margin-top:6px">Touche une case pour poser un doigt, au-dessus du sillet pour jouer la corde à vide (○) ou l\'étouffer (×).</div>';
   if (q.res){
     const other = q.res.ok && q.pos.join() !== q.v.frets.join();
-    h += `<div class="fb ${q.res.ok?'ok':'ko'}">${q.res.ok ? '✔ Bravo, c\'est bien ' + esc(chordMain(cn)) + ' !' : '✘ Ce n\'est pas tout à fait ça :'}
+    msg = `<div class="fb ${q.res.ok?'ok':'ko'}">${q.res.ok ? '✔ Bravo, c\'est bien ' + esc(chordMain(cn)) + ' !' : '✘ Ce n\'est pas tout à fait ça :'}
       ${q.res.msgs.length ? '<ul>' + q.res.msgs.map(m => '<li>' + m + '</li>').join('') + '</ul>' : ''}
       ${other ? '<div class="small" style="margin-top:4px">Ta position est juste. Compare-la avec celle du parcours ci-dessous.</div>' : ''}
       <div class="small" style="margin-top:4px">Notes de l'accord : ${chordTones(q.pc, q.type)}</div></div>` + levelUpBox(q);
@@ -1258,10 +1362,10 @@ function renderPlace(){
       <button class="btn primary" data-act="check">Valider</button></div>
       <button class="btn ghost" style="width:100%;margin-bottom:12px" data-act="giveup">Je ne sais pas, voir la solution</button>`;
   } else {
-    h += '<div class="btnbar stick">' + (q.res && !q.res.ok ? '<button class="btn ghost" data-act="retry">↺ Réessayer</button>' : '')
-      + '<button class="btn primary" data-act="next">Suivant ➜</button></div>';
+    h += dock(msg, '<div class="btnbar">' + (q.res && !q.res.ok ? '<button class="btn ghost" data-act="retry">↺ Réessayer</button>' : '')
+      + '<button class="btn primary" data-act="next">Suivant ➜</button></div>');
   }
-  $('#chArea').innerHTML = h; reveal('#chArea');
+  paint('#chArea', h);
 }
 // Vérifie une position : bonnes notes, rien en trop, fondamentale à la basse, jouable
 function checkPlacement(pos, pc, type){
@@ -1306,6 +1410,7 @@ function placeCheck(){
 }
 
 $('#chArea').onclick = e => {
+  if (e.target.closest('[data-met]')){ metOpen({ch: S.met.ch || 2, ex:'Changements d\'accords'}); return; }
   if (!chQ){ const c = e.target.closest('[data-v]'), v = c && VOICINGS.find(x => x.id===c.dataset.v); if (v) AU.chord(v.frets); return; }
   const t = tapOf(e); if (t){ placeTap(t); return; }
   const ch = e.target.closest('[data-i]'); if (ch && chQ.mode==='guess'){ answerGuess(+ch.dataset.i); return; }
@@ -1420,15 +1525,15 @@ function renderNote(){
   const area = $('#ntArea'), q = ntQ;
   $('#ntStats').classList.toggle('hidden', MIC.on && S.ntMode==='mic');
   if (!q){ area.innerHTML = empty('Choisis au moins une corde dans les options ci-dessus.'); return; }
-  if (q.mode.startsWith('mic')){ area.innerHTML = renderMic(q); micStatus(); reveal('#ntArea'); return; }
+  if (q.mode.startsWith('mic')){ paint('#ntArea', renderMic(q)); micStatus(); return; }
   const p = q.p;
-  let h = '<div class="qcard">';
+  let msg = '', h = '<div class="qcard">';
   if (q.mode==='name'){
     h += `<div class="row"><span class="qlabel grow">Quelle est cette note ?</span><button class="speak" data-act="play">🔊</button></div>
       <div class="small muted">Corde ${strNum(p.s)} · ${p.f===0 ? 'à vide' : 'case ' + p.f}</div>`;
     const dots = q.done ? [...sameNoteDots(p.pc, [p]), {s:p.s, f:p.f, cls: q.ok?'ok':'ko', t:noteShort(p.pc)}] : [{s:p.s, f:p.f, cls:'q', t:'?'}];
     h += neck({dots, tap:true});
-    if (q.done) h += `<div class="fb ${q.ok?'ok':'ko'}">${q.ok?'✔ Bravo !':'✘ Non…'} C'est <b>${noteBoth(p.pc)}</b>. Les autres ${noteShort(p.pc)} du manche sont en gris.</div>`;
+    if (q.done) msg = `<div class="fb ${q.ok?'ok':'ko'}">${q.ok?'✔ Bravo !':'✘ Non…'} C'est <b>${noteBoth(p.pc)}</b>. Les autres ${noteShort(p.pc)} du manche sont en gris.</div>`;
     h += '</div>' + noteButtons(q);
   }
   else if (q.mode==='findone'){
@@ -1439,7 +1544,7 @@ function renderNote(){
       for (let f=0; f<=S.ntMax; f++) if ((TUNING[p.s]+f)%12===p.pc) dots.push({s:p.s, f, cls: q.ok ? 'ok' : 'miss', t:noteShort(p.pc)});
     }
     h += neck({dots, tap:!q.done, hiString:p.s});
-    if (q.done) h += `<div class="fb ${q.ok?'ok':'ko'}">${q.ok ? '✔ Bravo !' : '✘ Non, c\'était ' + noteBoth((TUNING[q.tap.s]+q.tap.f)%12) + '.'} ${noteShort(p.pc)} est case ${[...Array(S.ntMax+1).keys()].filter(f => (TUNING[p.s]+f)%12===p.pc).join(' et ')} sur cette corde.</div>`;
+    if (q.done) msg = `<div class="fb ${q.ok?'ok':'ko'}">${q.ok ? '✔ Bravo !' : '✘ Non, c\'était ' + noteBoth((TUNING[q.tap.s]+q.tap.f)%12) + '.'} ${noteShort(p.pc)} est case ${[...Array(S.ntMax+1).keys()].filter(f => (TUNING[p.s]+f)%12===p.pc).join(' et ')} sur cette corde.</div>`;
     h += '</div>';
   }
   else if (q.mode==='findall'){
@@ -1448,7 +1553,7 @@ function renderNote(){
     if (q.done) q.targets.filter(t => !q.found.has(t.s+':'+t.f)).forEach(t => dots.push({s:t.s, f:t.f, cls:'miss', t:noteShort(p.pc)}));
     q.wrong.forEach(w => dots.push({s:w.s, f:w.f, cls:'ko', t:noteShort((TUNING[w.s]+w.f)%12)}));
     h += neck({dots, tap:!q.done});
-    if (q.done) h += `<div class="fb ${q.ok?'ok':'ko'}">${q.ok ? '✔ Parfait, sans erreur !' : q.gaveUp ? 'Les positions manquantes sont en orange.' : '✔ Tous trouvés, avec ' + q.errors + ' erreur' + (q.errors>1?'s':'') + '.'}</div>`;
+    if (q.done) msg = `<div class="fb ${q.ok?'ok':'ko'}">${q.ok ? '✔ Parfait, sans erreur !' : q.gaveUp ? 'Les positions manquantes sont en orange.' : '✔ Tous trouvés, avec ' + q.errors + ' erreur' + (q.errors>1?'s':'') + '.'}</div>`;
     h += '</div>';
     if (!q.done) h += '<button class="btn ghost" style="width:100%;margin-bottom:12px" data-act="giveup">J\'abandonne, montrer les positions</button>';
   }
@@ -1462,12 +1567,12 @@ function renderNote(){
       dots.push({s:p.s, f:p.f, cls: q.sel===p.f ? 'ok' : 'miss', t:noteShort(p.pc)});
     }
     h += neck({dots, tap:!q.done, hiString:p.s});
-    if (q.done) h += `<div class="fb ${q.ok?'ok':'ko'}">${q.sel===p.f ? '✔ Bravo !' : q.ok ? '✔ Bonne note, à l\'octave près.' : '✘ Non…'} C'était <b>${noteBoth(p.pc)}</b>, case ${p.f}. <a href="#" data-act="cmp">Comparer</a></div>`;
+    if (q.done) msg = `<div class="fb ${q.ok?'ok':'ko'}">${q.sel===p.f ? '✔ Bravo !' : q.ok ? '✔ Bonne note, à l\'octave près.' : '✘ Non…'} C'était <b>${noteBoth(p.pc)}</b>, case ${p.f}. <a href="#" data-act="cmp">Comparer</a></div>`;
     h += '</div>';
-    if (!q.done) h += `<div class="btnbar"><button class="btn ghost" data-act="open">🔊 Corde à vide</button><button class="btn primary" data-act="check" ${q.sel===undefined?'disabled':''}>Valider</button></div>`;
+    if (!q.done) h += dock('', `<div class="btnbar"><button class="btn ghost" data-act="open">🔊 Corde à vide</button><button class="btn primary" data-act="check" ${q.sel===undefined?'disabled':''}>Valider</button></div>`);
   }
-  if (q.done) h += '<button class="btn primary next" data-act="next">Suivant ➜</button>';
-  area.innerHTML = h; reveal('#ntArea');
+  if (q.done) h += dock(msg);
+  paint('#ntArea', h);
 }
 function finishNote(ok){ ntRun = ok ? ntRun+1 : 0; renderNoteHead(); renderNote(); }
 function noteTap(t){
@@ -1793,13 +1898,13 @@ function renderMic(q){
   if (all) q.got.forEach(g => dots.push({s:g.s, f:g.f, cls: g.ok?'ok':'miss', t:noteShort(q.p.pc)}));
   else if (q.pass) dots.push({s:p.s, f:q.playedF, cls:'ok', t:noteShort(p.pc)});
   if (q.missed && !q.pass) micFrets(p).forEach(f => dots.push({s:p.s, f, cls:'miss', t:noteShort(p.pc)}));
-  let h = `<div class="qcard"><div class="row"><span class="qlabel grow" id="micSt"></span><button class="speak" data-act="say" title="Répéter">🔊</button></div>
+  let msg = '', h = `<div class="qcard"><div class="row"><span class="qlabel grow" id="micSt"></span><button class="speak" data-act="say" title="Répéter">🔊</button></div>
     <div class="prompt">${noteBoth(q.p.pc)}<small>${q.pass && all ? 'toutes les cordes trouvées' : 'sur la corde ' + strName(p.s) + (all ? ' · ' + (q.idx+1) + ' / ' + q.targets.length : '')}</small></div>
     <div class="row small muted" style="margin-top:6px"><div class="goalbar"><i id="micLvl" style="width:0"></i></div><span style="min-width:120px">entendu : <b id="micHeard">–</b></span></div>`;
-  if (q.pass) h += `<div class="fb ok">✔ ${q.missed || q.errors ? 'C\'est ça !' : 'Bravo !'}</div>`;
-  else if (q.msg) h += `<div class="fb ${q.msg.cls}">${q.msg.t}</div>`;
-  h += neck({dots, hiString: q.pass ? undefined : p.s}) + '</div>';
-  return h + `<div class="btnbar stick"><button class="btn ghost" data-act="micoff">⏹ Arrêter</button>${q.missed ? '<button class="btn primary" data-act="skip">Passer ➜</button>' : '<button class="btn ghost" data-act="show">Je ne sais pas</button>'}</div>`;
+  if (q.pass) msg = `<div class="fb ok">✔ ${q.missed || q.errors ? 'C\'est ça !' : 'Bravo !'}</div>`;
+  else if (q.msg) msg = `<div class="fb ${q.msg.cls}">${q.msg.t}</div>`;
+  h += neck({dots, hiString: q.pass ? undefined : p.s, tight:true}) + '</div>';
+  return h + dock(msg, `<div class="btnbar"><button class="btn ghost" data-act="micoff">⏹ Arrêter</button>${q.missed ? '<button class="btn primary" data-act="skip">Passer ➜</button>' : '<button class="btn ghost" data-act="show">Je ne sais pas</button>'}</div>`);
 }
 async function micBegin(q, still, go, fail){
   try { if (await MIC.start()){ if (still()) go(); else MIC.stop(); } }
@@ -2075,21 +2180,21 @@ function renderScMic(q){
     dots.push({s:p.s, f:p.f, t, cls});
   }
   const status = q.done ? '' : `<div class="row small muted" style="margin-top:6px"><div class="goalbar"><i id="micLvl" style="width:0"></i></div><span style="min-width:120px">entendu : <b id="micHeard">–</b></span></div>`;
-  let h = `<div class="qcard"><div class="row"><span class="qlabel grow" ${q.done ? '' : 'id="micSt"'}>${q.done ? 'Résultat' : ''}</span>${q.done ? '' : '<button class="speak" data-act="say" title="Répéter">🔊</button>'}</div>`;
+  let msg = '', h = `<div class="qcard"><div class="row"><span class="qlabel grow" ${q.done ? '' : 'id="micSt"'}>${q.done ? 'Résultat' : ''}</span>${q.done ? '' : '<button class="speak" data-act="say" title="Répéter">🔊</button>'}</div>`;
   if (run) h += title + `<div class="small muted">${Math.min(q.idx, q.seq.length)} / ${q.seq.length} notes · ${q.idx < (q.seq.length+1)/2 ? '⬆ monte' : '⬇ descends'}${q.errors ? ' · ' + q.errors + ' erreur' + (q.errors>1?'s':'') : ''}</div>`;
   else h += `<div class="prompt">${S.scLab==='deg' ? DEG_FR[q.target.iv][0].toUpperCase() + DEG_FR[q.target.iv].slice(1) + ' <span class="muted">' + DEG[q.target.iv] + '</span>' : scaleNote(q.t, q.key, q.target.iv)}<small>${scaleTitle(q.t, q.key)} · position ${q.box}</small></div>`;
   h += status;
-  if (q.done) h += `<div class="fb ${q.ok?'ok':'ko'}">${q.errors===0 && q.ok ? (q.skips ? '✔ Bravo, sans erreur !' : '✔ Parfait, sans erreur !') : q.errors===0 ? '✘ Trop de notes sautées ou pas entendues : joue plus lentement.' : q.ok ? '✔ Bien, une seule erreur.' : '✘ ' + q.errors + ' erreurs : recommence plus lentement.'}
+  if (q.done) msg = `<div class="fb ${q.ok?'ok':'ko'}">${q.errors===0 && q.ok ? (q.skips ? '✔ Bravo, sans erreur !' : '✔ Parfait, sans erreur !') : q.errors===0 ? '✘ Trop de notes sautées ou pas entendues : joue plus lentement.' : q.ok ? '✔ Bien, une seule erreur.' : '✘ ' + q.errors + ' erreurs : recommence plus lentement.'}
     Vitesse : <b>${q.npm}</b> notes / minute${q.ok && q.npm > q.old ? (q.old ? ` · 🏆 record battu (avant : ${q.old})` : ' · 🏆 premier record') : ''}.${q.skips ? `<div class="small" style="margin-top:4px">${q.skips} note${q.skips>1?'s':''} sautée${q.skips>1?'s':''} ou pas entendue${q.skips>1?'s':''} par le micro.</div>` : ''}
     ${q.ok && q.errors===0 && S.scAid!=='none' ? `<div class="small" style="margin-top:4px">Prochaine étape : la même avec moins d'aide.</div>` : ''}</div>`;
-  else if (run && q.heard !== null) h += `<div class="fb ${bad ? 'ko' : 'info'}">${bad ? '✘ ' : ''}J'ai entendu <b>${noteShort(q.heard%12)}</b>. ${q.idx ? 'La note attendue est en orange.' : 'Commence par la note la plus grave de la position.'}</div>`;
-  else if (!run && q.pass) h += '<div class="fb ok">✔ Bravo !</div>';
-  else if (!run && q.msg) h += `<div class="fb ${q.missed?'ko':'info'}">${q.msg}</div>`;
-  h += scBoard(q.pos, dots, false) + '</div><div class="btnbar stick"><button class="btn ghost" data-act="micoff">⏹ Arrêter</button>';
-  if (q.done) h += (q.ok && q.errors===0 && S.scAid!=='none' ? '<button class="btn ghost" data-act="less">Moins d\'aide</button>' : '') + '<button class="btn primary" data-act="next">↺ Encore</button>';
-  else if (run) h += '<button class="btn ghost" data-act="next">↺ Recommencer</button>';
-  else h += q.missed ? '<button class="btn primary" data-act="next">Passer ➜</button>' : '<button class="btn ghost" data-act="show">Je ne sais pas</button>';
-  return h + '</div>';
+  else if (run && q.heard !== null) msg = `<div class="fb ${bad ? 'ko' : 'info'}">${bad ? '✘ ' : ''}J'ai entendu <b>${noteShort(q.heard%12)}</b>. ${q.idx ? 'La note attendue est en orange.' : 'Commence par la note la plus grave de la position.'}</div>`;
+  else if (!run && q.pass) msg = '<div class="fb ok">✔ Bravo !</div>';
+  else if (!run && q.msg) msg = `<div class="fb ${q.missed?'ko':'info'}">${q.msg}</div>`;
+  h += scBoard(q.pos, dots, false) + '</div>'; let btns = '<div class="btnbar"><button class="btn ghost" data-act="micoff">⏹ Arrêter</button>';
+  if (q.done) btns += (q.ok && q.errors===0 && S.scAid!=='none' ? '<button class="btn ghost" data-act="less">Moins d\'aide</button>' : '') + '<button class="btn primary" data-act="next">↺ Encore</button>';
+  else if (run) btns += '<button class="btn ghost" data-act="next">↺ Recommencer</button>';
+  else btns += q.missed ? '<button class="btn primary" data-act="next">Passer ➜</button>' : '<button class="btn ghost" data-act="show">Je ne sais pas</button>';
+  return h + dock(msg, btns + '</div>');
 }
 function scMicClick(act){
   const q = scQ;
@@ -2106,7 +2211,7 @@ function scMicClick(act){
 function renderScale(){
   const area = $('#scArea'), q = scQ;
   if (!q) return;
-  if (q.mode==='mic'){ $('#scStats').classList.toggle('hidden', MIC.on); area.innerHTML = renderScMic(q); if (!q.done) micStatus(); reveal('#scArea'); return; }
+  if (q.mode==='mic'){ $('#scStats').classList.toggle('hidden', MIC.on); paint('#scArea', renderScMic(q)); if (!q.done) micStatus(); return; }
   let h = '<div class="qcard">';
   if (q.mode==='see'){
     h += `<div class="row"><span class="qlabel grow">${S.scWhole ? 'Manche entier' : 'Position' + (S.scBoxes.length>1?'s ':' ') + S.scBoxes.join(' + ')}</span>
@@ -2116,11 +2221,13 @@ function renderScale(){
       <div class="legend"><span><i style="background:var(--root)"></i>tonique</span>${q.t==='blues' ? '<span><i style="background:#7b4fd6"></i>note bleue (♭5)</span>' : ''}<span>Touche une note pour l'entendre</span></div></div>
       <div class="card"><div class="row"><button class="btn primary grow" data-act="seq">▶ Monter et descendre</button><button class="btn ghost" data-act="stop">⏹</button></div>
       <label class="f">Tempo : <span id="scTempoLbl">${S.scTempo}</span> notes / minute</label><input type="range" min="40" max="200" step="5" id="scTempo" value="${S.scTempo}">
-      <p class="small muted" style="margin:8px 0 0">Joue avec l'appli : elle allume chaque note au moment où elle la joue. Commence lentement, sans regarder ta main dès que possible.</p></div>`;
+      <p class="small muted" style="margin:8px 0 0">Joue avec l'appli : elle allume chaque note au moment où elle la joue. Commence lentement, sans regarder ta main dès que possible.</p>
+      <button class="btn ghost" data-act="met" style="width:100%;margin-top:10px">La jouer seul au métronome</button></div>`;
     area.innerHTML = h; scDrawSee();
     $('#scTempo').oninput = e => { S.scTempo = +e.target.value; $('#scTempoLbl').textContent = S.scTempo; saveS(); };
     return;
   }
+  let msg = '';
   const title = `<div class="prompt" style="font-size:22px">${scaleTitle(q.t, q.key)}<small>Position ${q.box}</small></div>`;
   if (q.mode==='fill'){
     const need = q.pos.length - q.given.size, got = q.found.size - q.given.size;
@@ -2130,7 +2237,8 @@ function renderScale(){
     if (q.done) q.pos.filter(p => !q.found.has(p.s+':'+p.f)).forEach(p => dots.push({s:p.s, f:p.f, t:scLabel(q,p), cls:'miss'}));
     q.wrong.forEach(w => dots.push({s:w.s, f:w.f, t:noteShort((TUNING[w.s]+w.f)%12), cls:'ko'}));
     h += scBoard(q.pos, dots, !q.done);
-    if (q.done) h += `<div class="fb ${q.ok?'ok':'ko'}">${q.ok ? '✔ Parfait, sans erreur !' : q.gaveUp ? 'Les notes manquantes sont en orange.' : '✔ Complète, avec ' + q.errors + ' erreur' + (q.errors>1?'s':'') + '.'}</div>${scaleInfo(q)}`;
+    if (q.done) msg = `<div class="fb ${q.ok?'ok':'ko'}">${q.ok ? '✔ Parfait, sans erreur !' : q.gaveUp ? 'Les notes manquantes sont en orange.' : '✔ Complète, avec ' + q.errors + ' erreur' + (q.errors>1?'s':'') + '.'}</div>`;
+    if (q.done) h += scaleInfo(q);
     h += '</div>';
     if (!q.done) h += '<button class="btn ghost" style="width:100%;margin-bottom:12px" data-act="giveup">J\'abandonne, montrer la position</button>';
     else h += '<button class="btn ghost" style="width:100%;margin-bottom:12px" data-act="seq">▶ Écouter la position</button>';
@@ -2144,7 +2252,7 @@ function renderScale(){
       return {s:p.s, f:p.f, t: q.done || p.iv===0 ? DEG[p.iv] : '', cls: p.iv===0 ? 'root' : q.done ? scCls(p) || 'ghost' : 'ghost'};
     });
     h += scBoard(q.pos, dots, true);
-    if (q.done) h += `<div class="fb ${q.ok?'ok':'ko'}">${q.ok ? '✔ Bravo !' : '✘ Non…'} C'est la <b>${DEG_FR[tg.iv]}</b> (${DEG[tg.iv]}) : ${scaleNote(q.t, q.key, tg.iv)}.</div>`;
+    if (q.done) msg = `<div class="fb ${q.ok?'ok':'ko'}">${q.ok ? '✔ Bravo !' : '✘ Non…'} C'est la <b>${DEG_FR[tg.iv]}</b> (${DEG[tg.iv]}) : ${scaleNote(q.t, q.key, tg.iv)}.</div>`;
     h += '</div><div class="choices n12">' + scaleIvs(q.t).map(iv => {
       let cls = ''; if (q.done){ if (iv===tg.iv) cls = 'right'; else if (iv===q.picked) cls = 'wrong'; }
       return `<button class="choice ${cls}" data-deg="${iv}" ${q.done?'disabled':''}><b>${DEG[iv]}</b><span>${DEG_SHORT[iv]}</span></button>`;
@@ -2158,14 +2266,14 @@ function renderScale(){
     else q.hits.forEach((p,i) => dots.push({s:p.s, f:p.f, t:String(i+1), cls:'ok'}));
     if (q.flash) dots.push({s:q.flash.s, f:q.flash.f, t:'✘', cls:'ko'});
     h += scBoard(q.pos, dots, !q.done);
-    if (q.done) h += `<div class="fb ${q.ok?'ok':'ko'}">${q.ok ? '✔ Bravo, du premier coup !' : q.gaveUp ? 'Voici la phrase (numérotée).' : '✔ Trouvée après ' + q.errors + ' essai' + (q.errors>1?'s':'') + ' raté' + (q.errors>1?'s':'') + '.'}
+    if (q.done) msg = `<div class="fb ${q.ok?'ok':'ko'}">${q.ok ? '✔ Bravo, du premier coup !' : q.gaveUp ? 'Voici la phrase (numérotée).' : '✔ Trouvée après ' + q.errors + ' essai' + (q.errors>1?'s':'') + ' raté' + (q.errors>1?'s':'') + '.'}
       Degrés : ${q.phrase.map(p => DEG[p.iv]).join(' – ')}</div>`;
     h += '</div>';
     if (!q.done) h += '<div class="small muted center" style="margin-bottom:8px">Toute note de même hauteur est acceptée, même sur une autre corde.</div><button class="btn ghost" style="width:100%;margin-bottom:12px" data-act="giveup">Montrer la phrase</button>';
     else h += '<button class="btn ghost" style="width:100%;margin-bottom:12px" data-act="play">🔊 Réécouter la phrase</button>';
   }
-  if (q.done) h += '<button class="btn primary next" data-act="next">Suivant ➜</button>';
-  area.innerHTML = h; reveal('#scArea');
+  if (q.done) h += dock(msg);
+  paint('#scArea', h);
 }
 function scFinish(ok, key){ record(key, ok); scRun = ok ? scRun+1 : 0; renderScaleHead(); renderScale(); }
 function scaleTap(t){
@@ -2211,6 +2319,7 @@ $('#scArea').onclick = e => {
   const a = e.target.closest('[data-act]'); if (!a) return;
   const act = a.dataset.act;
   if (q.mode==='mic'){ scMicClick(act); return; }
+  if (act==='met'){ scStop(); metOpen({ch:0, ex: q.t==='blues' ? 'Gamme blues' : 'Penta position ' + (S.scBoxes[0] || 1)}); return; }
   if (act==='next') newScale();
   else if (act==='reroll') newScale();
   else if (act==='stop') scStop();
@@ -2305,6 +2414,7 @@ function renderProg(){
     const acc = r.ok / r.n;
     dots.push({s, f, t:noteShort(pc), fill:`hsl(${Math.round(acc*130)},60%,${acc > .5 ? 38 : 46}%)`});
   }
+  renderMetProg();
   const v = neckOrient()==='v';
   $('#pgNeck').innerHTML = board({from:1, to:12, open:true, numbers:true, dots, gap: v?40:32, cell: v?34:52, openLen:28, maxw: v?320:900});
   $('#scr-prog').querySelectorAll('[data-set]').forEach(el => setSeg(el, S[el.dataset.set]));
@@ -2335,10 +2445,194 @@ $('#btnReset').onclick = () => {
 };
 
 /* =========================================================
+   MÉTRONOME : accessible partout, continue pendant les exercices
+   ========================================================= */
+const MET_DEF = { bpm:70, beats:4, lv:[2,1,1,1], sub:'1', snd:'bois', vol:0.8, up:false, upStep:4, upBars:4, upMax:100, gap:false, gapOn:2, gapOff:2, ch:0, ex:'Changements d\'accords' };
+S.met = { ...MET_DEF, lv:[2,1,1,1], ...(S.met || {}) };
+const MET_LV = {2:[2,1], 3:[2,1,1], 4:[2,1,1,1], 5:[2,1,1,2,1], 6:[2,1,1,2,1,1], 7:[2,1,2,1,2,1,1]};   // 2 = accent, 1 = normal, 0 = muet
+const MET_SUB = {'1':[0], '2':[0,1/2], '3':[0,1/3,2/3], '4':[0,1/4,1/2,3/4], s:[0,2/3]};
+const MET_EX = ['Changements d\'accords', 'Rythmique (main droite)', 'Arpèges', ...[1,2,3,4,5].map(n => 'Penta position ' + n), 'Gamme blues', 'Morceau en cours'];
+const metClamp = n => Math.min(240, Math.max(30, Math.round(n) || 30));
+const metName = b => b < 60 ? 'très lent' : b < 80 ? 'lent' : b < 110 ? 'modéré' : b < 140 ? 'allant' : b < 180 ? 'rapide' : 'très rapide';
+const MET = {
+  on:false, ctx:null, timer:0, cur:0, reach:0, t0:0, evs:[], seq:null, lock:null, view:null,
+  bpm(){ return this.on ? this.cur : S.met.bpm; },
+  start(){
+    const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+    if (!this.ctx){
+      const c = this.ctx = new AC(), len = Math.floor(c.sampleRate*0.2), b = this.noise = c.createBuffer(1, len, c.sampleRate), d = b.getChannelData(0);
+      for (let i=0; i<len; i++) d[i] = Math.random()*2 - 1;
+    }
+    this.ctx.resume();
+    const M = S.met;
+    this.out = this.ctx.createGain(); this.out.gain.value = M.vol; this.out.connect(this.ctx.destination);
+    this.on = true; this.cur = M.bpm; this.reach = 0; this.evs = []; this.view = null;
+    this.seq = M.ch ? metChords() : null;
+    this.bar = this.seq ? -1 : 0;                       // enchaînement d'accords : une mesure pour rien
+    this.beat = 0; this.next = this.ctx.currentTime + 0.12; this.t0 = Date.now();
+    this.timer = setInterval(() => this.tick(), 25); this.tick();
+    if (navigator.wakeLock) navigator.wakeLock.request('screen').then(l => { if (this.on && !this.lock) this.lock = l; else l.release(); }).catch(() => {});
+    metDraw();
+  },
+  stop(){
+    if (!this.on) return;
+    clearInterval(this.timer); this.on = false; this.count(); this.evs.forEach(clearTimeout); this.evs = [];
+    const o = this.out; o.gain.setTargetAtTime(0, this.ctx.currentTime, 0.01); setTimeout(() => o.disconnect(), 200);   // coupe aussi les battements déjà programmés
+    if (this.lock){ this.lock.release().catch(() => {}); this.lock = null; }
+    if (this.cur !== S.met.bpm) this.reach = this.cur;   // tempo atteint en mode progressif
+    this.view = null; metDraw();
+  },
+  count(){   // temps de travail du jour
+    const s = Math.round((Date.now() - this.t0)/1000); this.t0 = Date.now(); if (s < 5) return;
+    const m = ST.met || (ST.met = {}), d = m.sec || (m.sec = {}); d[iso()] = (d[iso()] || 0) + s; saveST();
+  },
+  tick(){
+    const c = this.ctx, now = c.currentTime, ahead = document.hidden ? 1.6 : 0.12;
+    if (this.next < now - 0.05) this.next = now + 0.05;    // téléphone occupé : repart sans rafale
+    while (this.next < now + ahead){
+      const M = S.met, t = this.next;
+      if (this.beat >= M.beats) this.beat = 0;
+      if (this.beat===0 && M.up && this.bar > 0 && this.bar % M.upBars === 0 && this.cur < M.upMax) this.cur = Math.min(M.upMax, this.cur + M.upStep);
+      const len = 60/this.cur, cycle = M.gapOn + M.gapOff, hush = M.gap && this.bar >= 0 && this.bar % cycle >= M.gapOn, lv = M.lv[this.beat];
+      if (!hush && lv && !MIC.on) MET_SUB[M.sub].forEach((x, i) => this.hit(t + x*len, i ? 0 : lv, this.beat));
+      const v = {beat:this.beat, bar:this.bar, bpm:this.cur, hush, lv};
+      const id = setTimeout(() => { this.evs.shift(); this.view = v; metBeat(v); }, Math.max(0, (t - now + (c.outputLatency || 0))*1000)); this.evs.push(id);
+      this.next += len; if (++this.beat >= M.beats){ this.beat = 0; this.bar++; }
+    }
+    if (Date.now() - this.t0 > 60000) this.count();
+  },
+  // un son : k = 2 accent, 1 temps normal, 0 subdivision
+  hit(t, k, beat){
+    const c = this.ctx, kind = S.met.snd, g = [0.3, 0.65, 1][k], z = kind==='bat' ? 0.65 : 0.9;
+    const tone = (type, f0, f1, vol, dur) => { const o = c.createOscillator(), a = c.createGain(); o.type = type; o.frequency.setValueAtTime(f0, t); if (f1 !== f0) o.frequency.exponentialRampToValueAtTime(f1, t + dur*0.6);
+      a.gain.setValueAtTime(vol*z, t); a.gain.exponentialRampToValueAtTime(0.0001, t + dur); o.connect(a).connect(this.out); o.start(t); o.stop(t + dur); };
+    const noise = (type, f, vol, dur) => { const s = c.createBufferSource(), q = c.createBiquadFilter(), a = c.createGain(); s.buffer = this.noise; q.type = type; q.frequency.value = f;
+      a.gain.setValueAtTime(vol*z, t); a.gain.exponentialRampToValueAtTime(0.0001, t + dur); s.connect(q).connect(a).connect(this.out); s.start(t); s.stop(t + dur); };
+    if (kind==='clic') tone('square', [1200,1500,2200][k], [1200,1500,2200][k], 0.8*g, 0.03);
+    else if (kind==='bat'){
+      if (k===0) noise('highpass', 7000, 0.35, 0.05);
+      else if (k===2 || beat%2===0){ tone('sine', 190, 55, 0.9*Math.max(g, 0.8), 0.22); noise('bandpass', 2500, 0.35, 0.02); if (k===2) noise('highpass', 7000, 0.4, 0.09); }
+      else { noise('bandpass', 1900, 0.9, 0.14); tone('triangle', 220, 160, 0.35, 0.09); }
+    }
+    else { const f = [900,1050,1500][k]; tone('sine', f, f*0.94, 0.8*g, 0.07); tone('sine', f*2.7, f*2.6, 0.3*g, 0.03); }
+  },
+};
+/* ---- Enchaînement d'accords ---- */
+function metChords(){
+  const uniq = l => [...new Map(l.map(v => [v.skey, v])).values()];
+  let pool = uniq(knownVoicings()); const known = pool.length >= 2; if (!known) pool = uniq(STAGE_V[0]);
+  const rnd = not => { const l = pool.filter(v => v !== not); return l[Math.floor(Math.random()*l.length)]; };
+  const seq = [rnd(null)];
+  return { known, at(i){ while (seq.length <= i) seq.push(rnd(seq[seq.length-1])); return seq[i]; } };
+}
+/* ---- Affichage ---- */
+function metBeat(v){   // à chaque temps
+  const head = $('#metPill'); head.classList.remove('b1','b2'); void head.offsetWidth; head.classList.add(v.beat===0 ? 'b2' : 'b1');
+  $('#metPillT').textContent = v.bpm;
+  if ($('#met').classList.contains('hidden')) return;
+  document.querySelectorAll('#metBeats button').forEach((b, i) => b.classList.toggle('now', i===v.beat));
+  $('#metBpm').textContent = v.bpm; $('#metName').textContent = metName(v.bpm); $('#metRange').value = v.bpm;
+  const M = S.met, st = [];
+  if (v.bar < 0) st.push('Prépare-toi…'); else st.push('Mesure ' + (v.bar+1));
+  if (MIC.on) st.push('🔇 muet pendant l\'écoute au micro'); else if (v.hush) st.push('🤫 silence, garde le tempo');
+  if (M.up && v.bar >= 0) st.push(v.bpm >= M.upMax ? 'tempo visé atteint 🎉' : '+' + M.upStep + ' dans ' + (M.upBars - v.bar % M.upBars) + ' mes.');
+  $('#metStatus').textContent = st.join(' · ');
+  if (MET.seq && v.beat===0) metDrawChord(v.bar);
+  if (v.beat===0) metSaveLabel();
+}
+function metDrawChord(bar){
+  const el = $('#metChord'), n = S.met.ch; if (!MET.seq || !n){ el.innerHTML = ''; return; }
+  const i = bar < 0 ? 0 : Math.floor(bar/n), left = bar < 0 ? 1 : n - bar % n, a = MET.seq.at(i), b = MET.seq.at(i+1);
+  const box = (v, lab, on) => `<div class="metch ${on?'on':''}"><span class="small muted">${lab}</span><b>${esc(vName(v))}</b>${chordDiagram(v, {size:'s'})}</div>`;
+  el.innerHTML = `<div class="row" style="align-items:stretch">${box(a, bar < 0 ? 'Premier accord' : 'Joue', bar >= 0)}${box(b, bar < 0 ? 'Ensuite' : 'Dans ' + left + ' mesure' + (left>1?'s':''), false)}</div>`;
+}
+const metTempo = () => MET.on ? MET.cur : MET.reach || S.met.bpm;
+function metSaveLabel(){
+  const e = ((ST.met || {}).ex || {})[S.met.ex];
+  $('#metSave').textContent = '✔ Je tiens ' + metTempo();
+  $('#metExInfo').textContent = e ? 'Meilleur tempo tenu : ' + e.best + ' (' + frDay(e.bestDay) + ') · dernière fois : ' + e.last + ' (' + frDay(e.day) + ')' : 'Pas encore de tempo noté pour cet exercice.';
+}
+const frDay = d => d===iso() ? 'aujourd\'hui' : d.slice(8) + '/' + d.slice(5,7);
+function metDraw(){   // tout le panneau
+  const M = S.met, on = MET.on, b = MET.bpm();
+  $('#metPillT').textContent = b; $('#metPill').classList.toggle('on', on);
+  $('#metGo2').textContent = on ? '■' : '▶'; $('#metGo2').setAttribute('aria-label', on ? 'Arrêter le métronome' : 'Démarrer le métronome');
+  $('#metGo').textContent = on ? '⏹ Arrêter' : '▶ Démarrer';
+  $('#metBpm').textContent = b; $('#metName').textContent = metName(b); $('#metRange').value = b;
+  $('#metBeats').innerHTML = M.lv.map((l, i) => `<button data-b="${i}" class="l${l}" aria-label="Temps ${i+1}"><i></i>${i+1}</button>`).join('');
+  setSeg($('#metSig'), M.beats); setSeg($('#metSub'), M.sub); setSeg($('#metSnd'), M.snd); setSeg($('#metCh'), M.ch);
+  $('#metVol').value = M.vol; $('#metUp').checked = M.up; $('#metGap').checked = M.gap;
+  $('#metUpBox').classList.toggle('hidden', !M.up); $('#metGapBox').classList.toggle('hidden', !M.gap);
+  document.querySelectorAll('#met [data-num]').forEach(x => { if (document.activeElement !== x) x.value = M[x.dataset.num]; });
+  if (!on) $('#metStatus').textContent = MET.reach ? 'Tempo atteint : ' + MET.reach : M.beats===6 ? 'En 6 temps, le tempo compte les croches.' : 'Touche un temps pour l\'accentuer ou le couper.';
+  $('#metChNote').textContent = M.ch ? (knownVoicings().length >= 2 ? 'Tirés au hasard parmi tes accords connus.' : 'Tu n\'as pas encore 2 accords connus : on commence avec ceux du niveau 1.') : 'Affiche un accord à jouer et le suivant, au rythme du métronome.';
+  if (!on || !MET.seq) $('#metChord').innerHTML = '';
+  const names = [...new Set([...MET_EX, ...Object.keys((ST.met || {}).ex || {}), M.ex])];
+  $('#metEx').innerHTML = names.map(n => `<option ${n===M.ex?'selected':''}>${esc(n)}</option>`).join('') + '<option value="+">＋ Autre exercice…</option>';
+  metSaveLabel();
+}
+function metOpen(set){ if (set){ if (MET.on) MET.stop(); Object.assign(S.met, set); saveS(); } $('#met').classList.remove('hidden'); metDraw(); }
+const metClose = () => $('#met').classList.add('hidden');
+function metSet(n){ S.met.bpm = MET.cur = metClamp(n); MET.reach = 0; saveS(); if (S.met.upMax < S.met.bpm){ S.met.upMax = S.met.bpm; } metDraw(); }
+const metToggle = () => MET.on ? MET.stop() : MET.start();
+let metTaps = [];
+function metTap(){
+  const t = performance.now(); if (metTaps.length && t - metTaps[metTaps.length-1] > 2200) metTaps = [];
+  metTaps.push(t); if (metTaps.length > 6) metTaps.shift();
+  if (metTaps.length > 1) metSet(60000*(metTaps.length-1)/(t - metTaps[0]));
+}
+$('#metPill').onclick = () => $('#met').classList.contains('hidden') ? metOpen() : metClose();
+$('#metGo2').onclick = $('#metGo').onclick = metToggle;
+$('#metClose').onclick = metClose;
+document.querySelector('nav').addEventListener('click', metClose);
+$('#metTap').onpointerdown = metTap;
+$('#metTap').onclick = e => { if (e.detail === 0) metTap(); };   // clavier
+$('#metRange').oninput = e => metSet(+e.target.value);
+$('#metVol').oninput = e => { S.met.vol = +e.target.value; saveS(); if (MET.on) MET.out.gain.value = S.met.vol; };
+$('#met').addEventListener('click', e => {
+  const M = S.met, d = e.target.closest('[data-d]'), b = e.target.closest('[data-b]'), s = e.target.closest('.seg button');
+  if (d) metSet(MET.bpm() + +d.dataset.d);
+  else if (b){ const i = +b.dataset.b; M.lv[i] = (M.lv[i] + 2) % 3; saveS(); metDraw(); }
+  else if (s){
+    const id = s.parentNode.id, v = s.dataset.v;
+    if (id==='metSig'){ M.beats = +v; M.lv = [...MET_LV[v]]; }
+    else if (id==='metSub') M.sub = v; else if (id==='metSnd') M.snd = v;
+    else if (id==='metCh'){ M.ch = +v; if (MET.on){ MET.stop(); MET.start(); } }
+    saveS(); metDraw();
+  }
+});
+$('#met').addEventListener('change', e => {
+  const M = S.met, x = e.target;
+  if (x.id==='metUp'){ M.up = x.checked; if (M.up && M.upMax <= M.bpm) M.upMax = metClamp(M.bpm + 20); }
+  else if (x.id==='metGap') M.gap = x.checked;
+  else if (x.dataset.num){ const k = x.dataset.num; M[k] = k==='upMax' ? metClamp(+x.value) : Math.min(32, Math.max(1, Math.round(+x.value) || MET_DEF[k])); x.value = M[k]; }
+  else if (x.id==='metEx'){
+    if (x.value==='+'){ const n = (prompt('Nom de l\'exercice ou du morceau :') || '').trim().slice(0, 40); if (n) M.ex = n; }
+    else M.ex = x.value;
+  } else return;
+  saveS(); metDraw();
+});
+$('#metSave').onclick = () => {
+  const m = ST.met || (ST.met = {}), ex = m.ex || (m.ex = {}), n = metTempo(), o = ex[S.met.ex], rec = !o || n > o.best;
+  ex[S.met.ex] = { first: o ? o.first : n, best: rec ? n : o.best, bestDay: rec ? iso() : o.bestDay, last:n, day:iso() };
+  saveST(); toast(o && rec ? '🏆 Record : ' + n + ' (avant : ' + o.best + ')' : 'Noté : ' + n); metSaveLabel();
+};
+function renderMetProg(){
+  const m = ST.met || {}, sec = m.sec || {}, min = s => s < 60 ? s + ' s' : Math.round(s/60) + ' min', ex = Object.entries(m.ex || {});
+  let tot = 0; for (const k in sec) tot += sec[k];
+  $('#pgMet').innerHTML = `<div class="kv"><span>Travail au métronome aujourd'hui</span><b>${sec[iso()] ? min(sec[iso()]) : '–'}</b></div><div class="kv"><span>Au total</span><b>${tot ? min(tot) : '–'}</b></div>`
+    + (ex.length ? '<h3>Tempos tenus</h3>' + ex.map(([n, e]) => `<div class="kv"><span>${esc(n)}</span><b>${e.first !== e.best ? '<span class="muted small">' + e.first + ' → </span>' : ''}${e.best}</b></div>`).join('')
+      : '<p class="small muted" style="margin:8px 0 0">Quand tu tiens un tempo proprement, note-le dans le métronome : ta progression s\'affichera ici.</p>');
+}
+$('#pgMetOpen').onclick = () => metOpen();
+document.addEventListener('visibilitychange', () => { if (MET.on){ MET.tick(); if (!document.hidden && navigator.wakeLock) navigator.wakeLock.request('screen').then(l => { MET.on ? MET.lock = l : l.release(); }).catch(() => {}); } });
+
+/* =========================================================
    Clavier (PC) : 1-4 / A-L = réponses, Entrée = valider/suivant, Espace = réécouter
    ========================================================= */
 document.addEventListener('keydown', e => {
   if (e.target.matches('input,textarea,select')) return;
+  if (!$('#met').classList.contains('hidden')){ if (e.key==='Escape') metClose(); else if (e.key===' ' && !e.target.matches('button')){ metToggle(); e.preventDefault(); } return; }
   const area = S.scr==='chords' ? $('#chArea') : S.scr==='notes' ? $('#ntArea') : S.scr==='scales' ? $('#scArea') : null;
   if (!area) return;
   const click = sel => { const el = area.querySelector(sel); if (el && !el.disabled){ el.click(); return true; } return false; };
@@ -2351,7 +2645,8 @@ let resizeT; window.addEventListener('resize', () => { clearTimeout(resizeT); re
   if (S.scr==='notes') renderNote(); else if (S.scr==='scales') renderScale(); else if (S.scr==='dico') renderDico(); else if (S.scr==='prog') renderProg();
 }, 200); });
 
-refreshHeader(); AU.load();
+refreshHeader(); metDraw(); AU.load();
+document.documentElement.style.setProperty('--hd', $('header').offsetHeight + 'px');document.documentElement.style.setProperty('--nv', $('nav').offsetHeight + 'px');
 show(S.scr || 'chords');
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js');
 </script>

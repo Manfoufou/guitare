@@ -1,4 +1,4 @@
-# Guitare v1.8 : accords et notes du manche (PWA)
+# Guitare v1.9 : accords et notes du manche (PWA)
 
 Application pour mémoriser les **accords de guitare** et les **notes sur le manche**, dans le même esprit
 que l'application Vocabulaire. C'est une **application web installable (PWA)** : une fois installée sur Android,
@@ -103,6 +103,18 @@ Quatre sons **synthétiques** (corde pincée calculée, algorithme Karplus-Stron
 Pense à monter le volume « multimédia » du téléphone.
 
 Crédits (licence CC-BY 3.0) : voir `sons/CREDITS.txt`. Ne pas supprimer ce fichier : citer la source est la condition d'utilisation des sons.
+
+## Le métronome (v1.9)
+Dans le bandeau du haut, sur toutes les pages : le tempo ouvre le métronome, ▶ / ■ le démarre ou l'arrête. Il continue pendant les exercices.
+- Tempo de 30 à 240, au curseur ou en tapant le rythme ; 2 à 7 temps ; 1 à 4 clics par temps ou shuffle ; sons bois, clic, batterie.
+- Toucher un temps change son accent : normal, muet, accentué.
+- **Accélérer peu à peu** : + n toutes les n mesures, jusqu'au tempo visé. **Mesures silencieuses** : garder le tempo seul.
+- **Enchaîner des accords** : un accord à jouer et le suivant, tirés parmi les accords connus.
+- **Mes tempos** : noter le tempo tenu par exercice. L'évolution et le temps de travail s'affichent dans Progrès.
+- Il devient muet (le visuel continue) quand le micro écoute, pour ne pas fausser la reconnaissance.
+
+## Affichage
+Le manche ne bouge pas entre une réponse et la question suivante : le message et « Suivant » s'affichent dans un bandeau en bas (fonctions `paint` et `dock`).
 
 ## L'écoute au micro
 Depuis la v1.7, l'appli repère chaque attaque, puis compare le son juste avant et juste après pour trouver la note qui vient d'apparaître,
